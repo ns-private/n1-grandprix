@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>N1グランプリ 運営アプリ</title>
+<style>
+:root{
+  --bg:#0b0e22; --panel:#1b2049; --line:#323b74; --text:#eef0ff; --muted:#a3abd8;
+  --gold:#f6c744; --gold2:#ffe08a; --accent:#4fd1c5; --red:#ff5d73;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1200px 600px at 15% -10%, #2b3176 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, #43206a 0%, transparent 55%),
+    var(--bg);
+  background-attachment:fixed;
+}
+button,input,select{font:inherit}
+header{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px 20px;background:rgba(9,11,28,.88);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:30;backdrop-filter:blur(6px);
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:.04em}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#d4921a);color:#2a1a00;font-weight:900;font-size:19px;
+  box-shadow:0 0 18px rgba(246,199,68,.45)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav button{border:1px solid var(--line);background:#1d2352;color:var(--text);padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+nav button:hover{background:#2a3170}
+nav button.active{background:var(--gold);color:#241800;border-color:var(--gold)}
+.tools{display:flex;gap:6px}
+.icon-btn{border:1px solid var(--line);background:#1d2352;color:var(--text);width:40px;height:38px;border-radius:10px;cursor:pointer;font-size:17px}
+.icon-btn:hover{background:#2a3170}
+main{padding:22px;max-width:1440px;margin:0 auto}
+h1,h2,h3{margin:0}
+.panel{background:linear-gradient(180deg,rgba(35,41,88,.92),rgba(24,28,64,.92));border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.panel h2{font-size:19px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.panel h3{font-size:17px;margin-bottom:10px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.center{justify-content:center}
+.spacer{flex:1}
+.btn{appearance:none;border:1px solid var(--line);background:#283066;color:var(--text);padding:9px 16px;border-radius:10px;font-weight:700;cursor:pointer;transition:background .15s,transform .05s}
+.btn:hover{background:#343d80}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1a00;border-color:#d8a52a}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.big{font-size:22px;padding:14px 36px;border-radius:14px}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+.btn.danger{background:#5a1f33;border-color:#8a2f4b}
+.btn.danger:hover{background:#73283f}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.btn.on{background:var(--accent);color:#06221f;border-color:var(--accent)}
+input[type=text],input[type=number],select{
+  background:#0f1333;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;width:100%}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0;border-color:transparent}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
+td.num,th.num{text-align:center}
+
+/* 設定 */
+.settings-grid{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:18px;align-items:start}
+.settings-grid .col{display:flex;flex-direction:column;gap:18px}
+.region-block{margin-bottom:22px}
+.region-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.region-head input{max-width:160px;font-weight:800;font-size:17px}
+.crit-total{margin-top:8px;font-weight:700}
+.crit-total.bad{color:var(--red)}
+
+/* ステージ */
+.stage-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.stage-head h1{font-size:30px;letter-spacing:.06em}
+.stage-head h1 small{font-size:15px;color:var(--muted);margin-left:10px;font-weight:600}
+.steps{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.steps button{border:1px solid var(--line);background:#1d2352;color:var(--text);padding:10px 18px;border-radius:12px;cursor:pointer;font-weight:800}
+.steps button.active{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1a00;border-color:var(--gold)}
+.empty-msg{padding:60px;text-align:center;color:var(--muted);font-size:18px}
+
+/* 決勝進出者 */
+.finalists{margin-bottom:18px}
+.fcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.fcard{background:#141941;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fcard .reg{font-size:13px;color:var(--gold);font-weight:800;margin-bottom:6px}
+.fcard .nm{font-size:22px;font-weight:900;margin-bottom:4px}
+.fcard .th{font-size:13px;color:var(--muted);margin-bottom:8px;min-height:1.3em}
+
+/* 発表順 */
+.order-layout{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+.mode-toggle{display:flex;gap:8px;margin-bottom:14px}
+.mode-toggle .btn{flex:1;font-size:17px;padding:12px}
+.wheel-wrap{position:relative;margin:0 auto;width:fit-content}
+.wheel-wrap canvas{display:block}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;
+  border-left:20px solid transparent;border-right:20px solid transparent;border-top:38px solid var(--gold);
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));z-index:2}
+.draw-msg{min-height:44px;text-align:center;font-size:24px;font-weight:900;margin-top:10px;color:var(--gold2)}
+.draw-msg.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+#amidaCv{display:block;width:100%;border-radius:12px;background:#10143a;cursor:pointer}
+.hint{font-size:14px;color:var(--muted);margin-bottom:8px}
+.order-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.order-list li{display:flex;align-items:center;gap:10px;background:#141941;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.order-list li.empty{opacity:.55;border-style:dashed}
+.order-list li.flash{animation:flash 1.2s ease}
+@keyframes flash{0%{background:var(--gold);color:#2a1a00}100%{background:#141941}}
+.order-list .no{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--gold);color:#2a1a00;font-weight:900;font-size:19px}
+.order-list li.empty .no{background:#2a3170;color:var(--muted)}
+.order-list .nm{flex:1;font-weight:800;font-size:18px;line-height:1.2}
+.order-list .nm small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.order-list .mv{display:flex;flex-direction:column;gap:2px}
+.order-list .mv button{border:none;background:#283066;color:var(--text);width:26px;height:18px;border-radius:5px;cursor:pointer;font-size:10px;line-height:1}
+.order-list .mv button:hover{background:#3b4590}
+
+/* 採点 */
+.judge-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.score-table input{width:84px;text-align:center;font-size:18px;font-weight:700;padding:6px}
+.score-table td.total{font-size:20px;font-weight:900;color:var(--gold2);text-align:center}
+.score-table .ord{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--gold);color:#2a1a00;font-weight:900}
+.score-table td:nth-child(2){min-width:220px}
+.score-table .pname{font-weight:800;font-size:17px}
+.score-table .ptheme{font-size:12px;color:var(--muted)}
+.ok{color:#69db7c;font-weight:900}
+.ng{color:var(--muted)}
+.sum-cover{text-align:center;padding:40px}
+
+/* 結果発表 */
+.reveal{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+.slot-stage{text-align:center;padding:26px 20px 30px;position:relative;overflow:hidden}
+.rank-label{font-size:46px;font-weight:900;letter-spacing:.1em;margin-bottom:16px;min-height:60px;
+  background:linear-gradient(180deg,#fff7d6,var(--gold) 60%,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 8px rgba(246,199,68,.35))}
+.slot-machine{display:inline-block;padding:22px 26px 18px;border-radius:26px;
+  background:linear-gradient(180deg,#b3123a,#7a0c27);box-shadow:0 0 0 6px #ffcf4a,0 0 0 10px #8a5c00,0 20px 50px rgba(0,0,0,.5);position:relative;max-width:100%}
+.lights{position:absolute;inset:6px;border-radius:22px;pointer-events:none;
+  background:
+    radial-gradient(circle,#fff6b0 0 3px,transparent 4px) 0 0/22px 22px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  padding:8px;opacity:.9;animation:blink 0.8s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.reel-window{position:relative;height:110px;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#d8d8d8,#fff 25%,#fff 75%,#d8d8d8);color:#1a1a1a;
+  box-shadow:inset 0 12px 18px rgba(0,0,0,.35),inset 0 -12px 18px rgba(0,0,0,.35)}
+.reel-window::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(200,20,50,.35)}
+.reel-window.name{width:min(680px,72vw)}
+.strip{will-change:transform}
+.reel-item{height:110px;line-height:110px;font-size:54px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
+.spinning .strip{filter:blur(1.2px)}
+.score-row{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-top:16px}
+.score-reels{display:flex;gap:8px;align-items:flex-end}
+.reel-window.digit{width:84px;height:110px}
+.reel-window.digit .reel-item{font-size:72px;padding:0}
+.static-char{font-size:64px;font-weight:900;color:#fff;line-height:110px}
+.pt{font-size:34px;font-weight:900;color:#fff;margin-left:6px;margin-bottom:12px}
+.theme-line{margin-top:16px;font-size:18px;color:#ffe9b0;min-height:1.5em;font-weight:700}
+.controls{margin-top:24px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.board ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.board li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#141941;border:1px solid var(--line)}
+.board li .rk{flex:none;width:58px;font-weight:900;font-size:18px;color:var(--muted)}
+.board li .nm{flex:1;font-weight:800;font-size:18px}
+.board li .sc{font-weight:900;font-size:20px;color:var(--gold2)}
+.board li.hidden .nm,.board li.hidden .sc{color:#535c96}
+.board li.show{animation:pop .5s ease}
+.board li.first{background:linear-gradient(90deg,#6b4b00,#3a2a00);border-color:var(--gold)}
+.board li.first .rk{color:var(--gold)}
+.warn{background:#4a2a10;border:1px solid #8a5a20;color:#ffd8a0;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:14px}
+
+/* バナー・トースト */
+#banner{position:fixed;inset:0;display:none;place-items:center;z-index:60;background:rgba(5,6,20,.6);cursor:pointer}
+#banner.show{display:grid}
+#banner .inner{text-align:center;animation:pop .7s ease}
+#banner .t1{font-size:min(9vw,110px);font-weight:900;letter-spacing:.08em;
+  background:linear-gradient(180deg,#fffbe8,var(--gold) 55%,#c48410);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 24px rgba(246,199,68,.6))}
+#banner .t2{font-size:min(6vw,64px);font-weight:900;margin-top:10px}
+#banner .t3{font-size:22px;color:#ffe9b0;margin-top:10px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);background:#111536;border:1px solid var(--gold);color:var(--text);
+  padding:12px 22px;border-radius:12px;font-weight:700;opacity:0;transition:.3s;z-index:70;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:65}
+
+@media (max-width:1280px){ .settings-grid{grid-template-columns:1fr} }
+@media (max-width:1000px){ .order-layout,.reveal{grid-template-columns:1fr} }
+.ptable-wrap{overflow-x:auto}
+.ptable{min-width:760px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">N1</span><span id="hdrTitle"></span></div>
+  <nav id="nav"></nav>
+  <div class="tools">
+    <button class="icon-btn" id="soundBtn" title="効果音 ON/OFF"></button>
+    <button class="icon-btn" id="fsBtn" title="全画面表示">⛶</button>
+  </div>
+</header>
+<main id="main"></main>
+<div id="banner"><div class="inner"><div class="t1"></div><div class="t2"></div><div class="t3"></div></div></div>
+<div id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+'use strict';
+/* =========================================================
+   データ
+   ========================================================= */
+const KEY = 'n1gp-app-v1';
+const PALETTE = ['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#38d9a9','#4dabf7','#748ffc','#da77f2','#f783ac','#a9e34b','#3bc9db','#ff922b'];
+
+function P(id, name, theme, field, mentor){ return {id, name, theme, field, mentor}; }
+function DEFAULT(){
+  return {
+    title: '第16回 N1グランプリ',
+    criteria: [
+      {id:'c1', name:'技術力', max:30},
+      {id:'c2', name:'取組み', max:30},
+      {id:'c3', name:'コミュニケーション', max:20},
+      {id:'c4', name:'プレゼン力', max:10},
+      {id:'c5', name:'資料の出来栄え', max:10},
+    ],
+    judges: ['審査員1','審査員2','審査員3'],
+    scoreMode: 'sum',
+    regions: [
+      {id:'matsumoto', name:'松本', participants:[
+        P('m1','オウ イツエイ','ドローン（紛失物の位置へ移動するドローン）','機械','小坂 祥'),
+        P('m2','小林 優斗','アルプス技研クイズゲーム作成','ソフト','佐々木 孝典'),
+        P('m3','森 楓恋','画像認識AIを活用した野菜・果物識別とレシピ提案システムの開発','ソフト','稲垣 勇哉'),
+        P('m4','小林 櫂人','音楽練習支援サイト','ソフト','髙井 蓮'),
+        P('m5','髙地 美耶','地図上に自分の趣味を記録するためのWebサイトの作成','ソフト','向井 隆真'),
+      ]},
+      {id:'nagano', name:'長野', participants:[
+        P('n1','ファン ヒョミ','「プログラミング仕組み」学習','ソフト','グエン ヴァン クイ'),
+        P('n2','松村 春希','お掃除カー','ソフト','キム ウォンウィ'),
+        P('n3','大平 翔悟','スマホアプリで スピーカーのマイコン制御','ソフト','五十嵐 令'),
+        P('n4','豊田 隼翔','スヌーズ不要！ 一撃で起きれる突っ込み型アラーム','ソフト','坂倉 健治'),
+        P('n5','清水 文','家計簿アプリ','ソフト','村上 智章'),
+      ]},
+      {id:'toyama', name:'富山', participants:[
+        P('t1','茶谷 友翔','回転式洗濯物乾燥機の制作','機械','富岡 拓也'),
+        P('t2','折山 拓海','AI時代の救世主となる半導体！？「シリコンフォトニクス」技術','化学','林 蓮'),
+        P('t3','皆田 勝裕','ミカンみたいな保湿性を持ったマスクの検討','化学','藤原 誠哉'),
+        P('t4','齊藤 滉太','スライムづくりから学ぶ化学反応','化学','菊原 匠斗'),
+        P('t5','中畑 陸','ジャイアンの歌で窓ガラスは本当に割れるのか？','ソフト','陶山 航平'),
+      ]},
+    ],
+    stages: {},
+    finalOverride: {},
+    sound: true,
+  };
+}
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if(s && Array.isArray(s.regions) && Array.isArray(s.criteria)) return Object.assign(DEFAULT(), s);
+  }catch(e){}
+  return DEFAULT();
+}
+let S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const UI = { tab:'settings', sub:{}, judgeTab:{}, showSum:{} };
+let redrawHook = null;
+
+/* =========================================================
+   ユーティリティ
+   ========================================================= */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 9);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rnd = n => Math.floor(Math.random() * n);
+const r2 = x => Math.round(x * 100) / 100;
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtScore(v){ return Number.isInteger(v) ? String(v) : v.toFixed(1); }
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* =========================================================
+   効果音（WebAudio）
+   ========================================================= */
+const Snd = {
+  ctx:null, nb:null,
+  ac(){
+    if(!S.sound) return null;
+    if(!this.ctx){ try{ this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; } }
+    if(this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(f, t0, dur, type='sine', vol=.2){
+    const a = this.ac(); if(!a) return;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + .012);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .05);
+  },
+  noise(t0, dur, vol, freq=1800, type='lowpass'){
+    const a = this.ac(); if(!a) return;
+    if(!this.nb){
+      const len = a.sampleRate * 1.5; this.nb = a.createBuffer(1, len, a.sampleRate);
+      const d = this.nb.getChannelData(0); for(let i=0;i<len;i++) d[i] = Math.random()*2-1;
+    }
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0;
+    s.buffer = this.nb; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f).connect(g).connect(a.destination); s.start(t, Math.random(), dur + .05);
+  },
+  tick(){ this.tone(1500, 0, .035, 'square', .05); },
+  drumroll(sec){ if(!this.ac()) return; for(let t=0; t<sec; t+=0.042) this.noise(t, .07, .06 + .2*(t/sec), 900); },
+  crash(){ this.noise(0, 1.4, .35, 3000, 'highpass'); this.tone(110, 0, .35, 'sine', .4); },
+  ding(){ this.tone(988, 0, .5, 'triangle', .22); this.tone(1319, .09, .7, 'triangle', .18); },
+  fanfare(){
+    [[523,0],[659,.14],[784,.28],[1047,.42]].forEach(([f,t]) => { this.tone(f, t, .25, 'sawtooth', .07); this.tone(f, t, .25, 'triangle', .12); });
+    [1047,1319,1568].forEach(f => { this.tone(f, .62, 1.6, 'sawtooth', .05); this.tone(f, .62, 1.6, 'triangle', .1); });
+  },
+};
+
+/* =========================================================
+   紙吹雪
+   ========================================================= */
+function confetti(ms=6000){
+  const cv = $('#confetti'), ctx = cv.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  const parts = [];
+  for(let i=0;i<260;i++) parts.push({
+    x: Math.random()*innerWidth, y: -20 - Math.random()*innerHeight*.8,
+    vx: (Math.random()-.5)*3, vy: 2 + Math.random()*4, r: Math.random()*Math.PI, vr: (Math.random()-.5)*.3,
+    w: 6 + Math.random()*8, h: 8 + Math.random()*10, c: ['#f6c744','#ffe08a','#ff6b6b','#4dabf7','#69db7c','#da77f2','#fff'][rnd(7)],
+  });
+  const end = performance.now() + ms;
+  (function loop(now){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    const fade = Math.min(1, (end - now) / 1000);
+    parts.forEach(p => {
+      p.x += p.vx + Math.sin(p.y/40); p.y += p.vy; p.r += p.vr;
+      if(p.y > innerHeight + 20 && now < end - 1500){ p.y = -20; p.x = Math.random()*innerWidth; }
+      ctx.save(); ctx.globalAlpha = Math.max(0, fade); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h * Math.abs(Math.cos(p.r*2))); ctx.restore();
+    });
+    if(now < end) requestAnimationFrame(loop); else ctx.clearRect(0,0,innerWidth,innerHeight);
+  })(performance.now());
+}
+function banner(t1, t2, t3){
+  const b = $('#banner');
+  $('.t1', b).textContent = t1; $('.t2', b).textContent = t2 || ''; $('.t3', b).textContent = t3 || '';
+  b.classList.add('show');
+}
+$('#banner').addEventListener('click', () => $('#banner').classList.remove('show'));
+
+/* =========================================================
+   ステージ（予選・決勝）ロジック
+   ========================================================= */
+function regionById(id){ return S.regions.find(r => r.id === id); }
+function findParticipant(pid){
+  for(const r of S.regions){ const p = r.participants.find(x => x.id === pid); if(p) return {...p, regionId:r.id, regionName:r.name}; }
+  return null;
+}
+function stageName(id){ if(id === 'final') return '決勝'; const r = regionById(id); return r ? r.name + ' 予選' : id; }
+function getStage(id){
+  if(!S.stages[id]) S.stages[id] = {order:[], scores:{}, revealStep:0, drawMode:'roulette', amida:null};
+  return S.stages[id];
+}
+function winnerId(regionId){
+  const res = computeResults(regionId);
+  return (res.length && res[0].hasScore) ? res[0].id : null;
+}
+function stageParticipants(id){
+  if(id !== 'final'){
+    const r = regionById(id); if(!r) return [];
+    return r.participants.map(p => ({...p, regionId:r.id, regionName:r.name}));
+  }
+  const out = [];
+  for(const r of S.regions){
+    const pid = S.finalOverride[r.id] || winnerId(r.id);
+    const p = pid && findParticipant(pid);
+    if(p && p.regionId === r.id) out.push(p);
+  }
+  return out;
+}
+function normalizeOrder(st, parts){
+  const ids = new Set(parts.map(p => p.id)), seen = new Set();
+  let ord = (st.order || []).map(x => (ids.has(x) && !seen.has(x) && seen.add(x)) ? x : null);
+  while(ord.length > parts.length){ const i = ord.lastIndexOf(null); if(i < 0) break; ord.splice(i, 1); }
+  while(ord.length < parts.length) ord.push(null);
+  st.order = ord;
+}
+function orderedParts(id){
+  const parts = stageParticipants(id), st = getStage(id); normalizeOrder(st, parts);
+  const map = Object.fromEntries(parts.map(p => [p.id, p]));
+  const list = [];
+  st.order.forEach((pid, i) => { if(pid) list.push({...map[pid], ord:i+1}); });
+  parts.forEach(p => { if(!st.order.includes(p.id)) list.push({...p, ord:null}); });
+  return list;
+}
+function computeResults(id){
+  const parts = stageParticipants(id), st = getStage(id), crit = S.criteria;
+  const rows = parts.map(p => {
+    const sc = st.scores[p.id] || {};
+    const critSum = crit.map(() => 0), judgeTotals = [];
+    let filled = 0, complete = true, hasScore = false;
+    S.judges.forEach((_, j) => {
+      const js = sc[j] || {}; let t = 0, any = false;
+      crit.forEach((c, ci) => {
+        const v = js[c.id];
+        if(v === undefined || v === null || v === '') complete = false;
+        else { t += +v; critSum[ci] += +v; any = true; }
+      });
+      judgeTotals.push(any ? r2(t) : null);
+      if(any){ filled++; hasScore = true; }
+    });
+    const div = S.scoreMode === 'avg' ? Math.max(1, filled) : 1;
+    const critVals = critSum.map(v => r2(v / div));
+    const total = r2(critSum.reduce((a, b) => a + b, 0) / div);
+    return {...p, judgeTotals, critVals, total, complete: complete && S.judges.length > 0, hasScore};
+  });
+  rows.sort((a, b) => {
+    if(b.total !== a.total) return b.total - a.total;
+    for(let i=0;i<a.critVals.length;i++) if(b.critVals[i] !== a.critVals[i]) return b.critVals[i] - a.critVals[i];
+    return 0;
+  });
+  rows.forEach((r, i) => {
+    const prev = rows[i-1];
+    if(prev && prev.total === r.total && prev.critVals.every((v, k) => v === r.critVals[k])){ r.rank = prev.rank; r.tie = prev.tie = true; }
+    else r.rank = i + 1;
+  });
+  return rows;
+}
+
+/* =========================================================
+   画面：ナビ
+   ========================================================= */
+function tabs(){
+  return [{id:'settings', label:'⚙ 設定'}, ...S.regions.map(r => ({id:r.id, label:r.name + '予選'})), {id:'final', label:'🏆 決勝'}];
+}
+function renderNav(){
+  $('#hdrTitle').textContent = S.title;
+  document.title = S.title + ' 運営アプリ';
+  $('#nav').innerHTML = tabs().map(t => `<button data-tab="${t.id}" class="${UI.tab === t.id ? 'active' : ''}">${esc(t.label)}</button>`).join('');
+  $('#soundBtn').textContent = S.sound ? '🔊' : '🔇';
+}
+$('#nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if(!b) return;
+  UI.tab = b.dataset.tab; render();
+});
+$('#soundBtn').addEventListener('click', () => { S.sound = !S.sound; save(); renderNav(); if(S.sound) Snd.ding(); });
+$('#fsBtn').addEventListener('click', () => {
+  if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
+});
+
+function render(){
+  redrawHook = null;
+  if(!tabs().some(t => t.id === UI.tab)) UI.tab = 'settings';
+  renderNav();
+  if(UI.tab === 'settings') renderSettings(); else renderStage(UI.tab);
+  window.scrollTo({top:0});
+}
+window.addEventListener('resize', () => { if(redrawHook) redrawHook(); });
+
+/* =========================================================
+   画面：設定
+   ========================================================= */
+function renderSettings(){
+  const totalMax = S.criteria.reduce((a, c) => a + (+c.max || 0), 0);
+  $('#main').innerHTML = `
+  <div class="settings-grid">
+    <div class="col">
+      <section class="panel">
+        <h2>🏷 大会名</h2>
+        <input type="text" id="titleInput" value="${esc(S.title)}">
+      </section>
+      <section class="panel">
+        <h2>📋 採点基準</h2>
+        <table>
+          <thead><tr><th>項目</th><th class="num" style="width:90px">満点</th><th style="width:40px"></th></tr></thead>
+          <tbody>
+          ${S.criteria.map((c, i) => `<tr>
+            <td><input type="text" data-crit="${i}" data-f="name" value="${esc(c.name)}"></td>
+            <td><input type="number" min="1" data-crit="${i}" data-f="max" value="${esc(c.max)}" style="text-align:center"></td>
+            <td><button class="btn sm danger" data-del-crit="${i}" title="削除">✕</button></td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sm" id="addCrit">＋ 項目を追加</button>
+          <span class="spacer"></span>
+          <span class="crit-total" id="critTotal">合計 ${totalMax} 点</span>
+        </div>
+        <p class="muted small">同点の場合は、上の項目から順に点数の高い方を上位とします。</p>
+      </section>
+      <section class="panel">
+        <h2>🧑‍⚖️ 審査員</h2>
+        <table><tbody>
+          ${S.judges.map((j, i) => `<tr><td style="width:36px" class="muted">${i+1}</td>
+            <td><input type="text" data-judge="${i}" value="${esc(j)}"></td>
+            <td style="width:40px"><button class="btn sm danger" data-del-judge="${i}" title="削除">✕</button></td></tr>`).join('')}
+        </tbody></table>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sm" id="addJudge">＋ 審査員を追加</button>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <span>集計方法</span>
+          <select id="scoreMode" style="width:auto">
+            <option value="sum" ${S.scoreMode === 'sum' ? 'selected' : ''}>審査員の合計点</option>
+            <option value="avg" ${S.scoreMode === 'avg' ? 'selected' : ''}>審査員の平均点</option>
+          </select>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>💾 データ</h2>
+        <p class="muted small" style="margin-top:0">入力内容はこのブラウザに自動保存されます。別PCへ移すときは書き出し／読み込みを使ってください。</p>
+        <div class="row">
+          <button class="btn" id="exportBtn">⬇ 書き出し (JSON)</button>
+          <button class="btn" id="importBtn">⬆ 読み込み</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn danger" id="clearScores">採点・順番だけリセット</button>
+          <button class="btn danger" id="resetAll">すべて初期状態に戻す</button>
+        </div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel">
+        <h2>👥 参加者</h2>
+        ${S.regions.map((r, ri) => `
+        <div class="region-block">
+          <div class="region-head">
+            <input type="text" data-region-name="${ri}" value="${esc(r.name)}"><span class="muted">予選（${r.participants.length}名）</span>
+            <span class="spacer"></span>
+            <button class="btn sm" data-add-p="${ri}">＋ 参加者を追加</button>
+          </div>
+          <div class="ptable-wrap"><table class="ptable">
+            <thead><tr><th style="width:30px">#</th><th style="width:170px">氏名</th><th>テーマ</th><th style="width:90px">分野</th><th style="width:150px">フォロー担当</th><th style="width:40px"></th></tr></thead>
+            <tbody>
+            ${r.participants.map((p, pi) => `<tr>
+              <td class="muted">${pi+1}</td>
+              <td><input type="text" data-r="${ri}" data-p="${pi}" data-f="name" value="${esc(p.name)}"></td>
+              <td><input type="text" data-r="${ri}" data-p="${pi}" data-f="theme" value="${esc(p.theme)}"></td>
+              <td><input type="text" data-r="${ri}" data-p="${pi}" data-f="field" value="${esc(p.field)}"></td>
+              <td><input type="text" data-r="${ri}" data-p="${pi}" data-f="mentor" value="${esc(p.mentor)}"></td>
+              <td><button class="btn sm danger" data-del-p="${ri}:${pi}" title="削除">✕</button></td></tr>`).join('')}
+            </tbody>
+          </table></div>
+        </div>`).join('')}
+      </section>
+    </div>
+  </div>`;
+
+  const m = $('#main');
+  m.oninput = e => {
+    const t = e.target, d = t.dataset;
+    if(t.id === 'titleInput'){ S.title = t.value; renderNav(); }
+    else if(d.crit !== undefined){
+      const c = S.criteria[+d.crit];
+      if(d.f === 'max'){ c.max = Math.max(1, parseInt(t.value) || 1); }
+      else c.name = t.value;
+      const tot = S.criteria.reduce((a, c) => a + (+c.max || 0), 0);
+      $('#critTotal').textContent = `合計 ${tot} 点`;
+    }
+    else if(d.judge !== undefined) S.judges[+d.judge] = t.value;
+    else if(d.regionName !== undefined){ S.regions[+d.regionName].name = t.value; renderNav(); }
+    else if(d.r !== undefined) S.regions[+d.r].participants[+d.p][d.f] = t.value;
+    save();
+  };
+  m.onchange = e => {
+    if(e.target.id === 'scoreMode'){ S.scoreMode = e.target.value; save(); toast('集計方法を変更しました'); }
+  };
+  m.onclick = e => {
+    const t = e.target.closest('button'); if(!t) return;
+    const d = t.dataset;
+    if(t.id === 'addCrit'){ S.criteria.push({id:'c' + uid(), name:'新しい項目', max:10}); }
+    else if(d.delCrit !== undefined){ if(!confirm(`採点項目「${S.criteria[+d.delCrit].name}」を削除しますか？`)) return; S.criteria.splice(+d.delCrit, 1); }
+    else if(t.id === 'addJudge'){ S.judges.push('審査員' + (S.judges.length + 1)); }
+    else if(d.delJudge !== undefined){
+      if(!confirm(`「${S.judges[+d.delJudge]}」を削除しますか？\nこの審査員の採点も削除されます。`)) return;
+      const j = +d.delJudge; S.judges.splice(j, 1);
+      Object.values(S.stages).forEach(st => Object.values(st.scores).forEach(ps => {
+        const n = {}; Object.keys(ps).forEach(k => { const ki = +k; if(ki < j) n[ki] = ps[k]; else if(ki > j) n[ki-1] = ps[k]; });
+        Object.keys(ps).forEach(k => delete ps[k]); Object.assign(ps, n);
+      }));
+    }
+    else if(d.addP !== undefined){ S.regions[+d.addP].participants.push(P('p' + uid(), '', '', '', '')); }
+    else if(d.delP !== undefined){
+      const [ri, pi] = d.delP.split(':').map(Number), p = S.regions[ri].participants[pi];
+      if(!confirm(`「${p.name || '(未入力)'}」を削除しますか？`)) return;
+      S.regions[ri].participants.splice(pi, 1);
+    }
+    else if(t.id === 'exportBtn'){ exportJSON(); return; }
+    else if(t.id === 'importBtn'){ $('#importFile').click(); return; }
+    else if(t.id === 'clearScores'){
+      if(!confirm('全ステージの発表順・採点・結果発表をリセットします。参加者と採点基準は残ります。よろしいですか？')) return;
+      S.stages = {}; S.finalOverride = {}; toast('採点と順番をリセットしました');
+    }
+    else if(t.id === 'resetAll'){
+      if(!confirm('参加者・採点基準・採点をすべて初期状態に戻します。よろしいですか？')) return;
+      S = DEFAULT(); toast('初期状態に戻しました');
+    }
+    else return;
+    save(); render();
+  };
+  $('#importFile').onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try{
+        const s = JSON.parse(rd.result);
+        if(!Array.isArray(s.regions) || !Array.isArray(s.criteria)) throw new Error('形式が違います');
+        S = Object.assign(DEFAULT(), s); save(); render(); toast('読み込みました');
+      }catch(err){ alert('読み込みに失敗しました：' + err.message); }
+    };
+    rd.readAsText(f);
+  };
+}
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  a.href = URL.createObjectURL(blob);
+  a.download = `N1GP_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* =========================================================
+   画面：ステージ
+   ========================================================= */
+function renderStage(id){
+  const parts = stageParticipants(id), st = getStage(id);
+  normalizeOrder(st, parts); save();
+  const sub = UI.sub[id] || 'order';
+  $('#main').innerHTML = `
+    <div class="stage-head">
+      <h1>${esc(stageName(id))}<small>${parts.length}名</small></h1>
+      <div class="steps">
+        <button data-sub="order" class="${sub === 'order' ? 'active' : ''}">① 発表順を決める</button>
+        <button data-sub="score" class="${sub === 'score' ? 'active' : ''}">② 採点</button>
+        <button data-sub="reveal" class="${sub === 'reveal' ? 'active' : ''}">③ 結果発表</button>
+      </div>
+    </div>
+    ${id === 'final' ? finalistsPanel() : ''}
+    <div id="subview"></div>`;
+  $$('.steps button').forEach(b => b.onclick = () => { UI.sub[id] = b.dataset.sub; render(); });
+  if(id === 'final'){
+    $$('select[data-fo]').forEach(s => s.onchange = () => {
+      if(s.value) S.finalOverride[s.dataset.fo] = s.value; else delete S.finalOverride[s.dataset.fo];
+      save(); render();
+    });
+  }
+  const sv = $('#subview');
+  if(!parts.length){
+    sv.innerHTML = `<div class="panel empty-msg">${id === 'final'
+      ? '決勝進出者がまだ決まっていません。<br>各予選の採点を行うか、上の欄で代表者を選んでください。'
+      : '参加者がいません。⚙ 設定 から追加してください。'}</div>`;
+    return;
+  }
+  if(sub === 'order') renderOrder(id, sv);
+  else if(sub === 'score') renderScore(id, sv);
+  else renderReveal(id, sv);
+}
+
+function finalistsPanel(){
+  return `<section class="panel finalists">
+    <h2>🏆 決勝進出者 <span class="muted small" style="font-weight:500">各予選の1位が自動で入ります（手動で変更も可）</span></h2>
+    <div class="fcards">
+    ${S.regions.map(r => {
+      const auto = winnerId(r.id), autoP = auto && findParticipant(auto);
+      const sel = S.finalOverride[r.id] || '';
+      const cur = findParticipant(sel || auto);
+      return `<div class="fcard">
+        <div class="reg">${esc(r.name)}代表</div>
+        <div class="nm">${cur ? esc(cur.name) : '<span class="muted">未確定</span>'}</div>
+        <div class="th">${cur ? esc(cur.theme) : ''}</div>
+        <select data-fo="${r.id}">
+          <option value="">自動（予選1位：${autoP ? esc(autoP.name) : '未確定'}）</option>
+          ${r.participants.map(p => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+        </select>
+      </div>`;
+    }).join('')}
+    </div></section>`;
+}
+
+/* ---------- ① 発表順 ---------- */
+function renderOrder(id, sv){
+  const st = getStage(id);
+  sv.innerHTML = `
+  <div class="order-layout">
+    <div class="panel">
+      <div class="mode-toggle">
+        <button class="btn ${st.drawMode === 'roulette' ? 'on' : ''}" data-mode="roulette">🎡 ルーレット</button>
+        <button class="btn ${st.drawMode === 'amida' ? 'on' : ''}" data-mode="amida">🪜 あみだくじ</button>
+      </div>
+      <div id="drawArea"></div>
+    </div>
+    <div class="panel">
+      <h3>発表順</h3>
+      <ol class="order-list" id="orderList"></ol>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm danger" id="resetOrder">順番をやり直す</button>
+        <span class="muted small">▲▼で手動入れ替え</span>
+      </div>
+    </div>
+  </div>`;
+  $$('[data-mode]', sv).forEach(b => b.onclick = () => { st.drawMode = b.dataset.mode; save(); renderOrder(id, sv); });
+  $('#resetOrder').onclick = () => {
+    if(st.order.some(Boolean) && !confirm('決まった発表順をすべてクリアしますか？')) return;
+    st.order = st.order.map(() => null); st.amida = null; save(); renderOrder(id, sv);
+  };
+  renderOrderList(id);
+  const area = $('#drawArea');
+  if(st.drawMode === 'amida') mountAmida(area, id); else mountRoulette(area, id);
+}
+function renderOrderList(id, flashIdx){
+  const st = getStage(id), parts = stageParticipants(id);
+  const map = Object.fromEntries(parts.map(p => [p.id, p]));
+  const ol = $('#orderList'); if(!ol) return;
+  ol.innerHTML = st.order.map((pid, i) => {
+    const p = pid && map[pid];
+    return `<li class="${p ? '' : 'empty'} ${flashIdx === i ? 'flash' : ''}">
+      <span class="no">${i+1}</span>
+      <span class="nm">${p ? esc(p.name) + `<small>${esc(id === 'final' ? p.regionName + '代表｜' : '')}${esc(p.theme)}</small>` : '未定'}</span>
+      <span class="mv"><button data-up="${i}" title="上へ">▲</button><button data-down="${i}" title="下へ">▼</button></span>
+    </li>`;
+  }).join('');
+  ol.onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    const i = +(b.dataset.up ?? b.dataset.down), j = b.dataset.up !== undefined ? i - 1 : i + 1;
+    if(j < 0 || j >= st.order.length) return;
+    [st.order[i], st.order[j]] = [st.order[j], st.order[i]];
+    save(); renderOrderList(id, j);
+  };
+}
+function assignSlot(id, pid, slot){
+  const st = getStage(id);
+  if(slot === undefined) slot = st.order.indexOf(null);
+  if(slot < 0) return -1;
+  st.order[slot] = pid; save(); renderOrderList(id, slot);
+  return slot;
+}
+function setDrawMsg(html){
+  const m = $('#drawMsg'); if(!m) return;
+  m.innerHTML = html; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
+}
+
+/* ルーレット */
+function mountRoulette(area, id){
+  const st = getStage(id);
+  const remaining = () => { const parts = stageParticipants(id); return parts.filter(p => !st.order.includes(p.id)); };
+  area.innerHTML = `
+    <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheelCv"></canvas></div>
+    <div class="draw-msg" id="drawMsg"></div>
+    <div class="row center" style="margin-top:6px"><button class="btn primary big" id="spinBtn">ルーレットを回す</button></div>`;
+  const cv = $('#wheelCv'), ctx = cv.getContext('2d');
+  let rot = -Math.PI/2, spinning = false, size = 460, items = remaining();
+
+  function layout(){
+    size = Math.max(280, Math.min(area.clientWidth - 10, innerHeight - 330, 560));
+    const dpr = devicePixelRatio || 1;
+    cv.width = size * dpr; cv.height = size * dpr; cv.style.width = cv.style.height = size + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function draw(){
+    const R = size/2, cx = R, cy = R;
+    ctx.clearRect(0, 0, size, size);
+    ctx.beginPath(); ctx.arc(cx, cy, R - 2, 0, Math.PI*2); ctx.fillStyle = '#ffcf4a'; ctx.fill();
+    const n = items.length;
+    if(!n){
+      ctx.beginPath(); ctx.arc(cx, cy, R - 12, 0, Math.PI*2); ctx.fillStyle = '#1b2049'; ctx.fill();
+      ctx.fillStyle = '#ffe08a'; ctx.font = `900 ${Math.round(size/14)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('全員決定！', cx, cy);
+      return;
+    }
+    const seg = Math.PI*2 / n;
+    for(let i=0;i<n;i++){
+      const a0 = rot + i*seg;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R - 12, a0, a0 + seg); ctx.closePath();
+      ctx.fillStyle = PALETTE[i % PALETTE.length]; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.stroke();
+      const mid = a0 + seg/2;
+      let mn = mid % (Math.PI*2); if(mn < 0) mn += Math.PI*2;
+      const flip = mn > Math.PI/2 && mn < Math.PI*1.5;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(flip ? mid + Math.PI : mid);
+      ctx.fillStyle = '#1a1030'; ctx.textAlign = flip ? 'left' : 'right'; ctx.textBaseline = 'middle';
+      let fs = Math.round(size/17); ctx.font = `900 ${fs}px sans-serif`;
+      const maxW = R - 12 - 60;
+      while(ctx.measureText(items[i].name).width > maxW && fs > 10){ fs--; ctx.font = `900 ${fs}px sans-serif`; }
+      ctx.fillText(items[i].name, flip ? -(R - 28) : R - 28, 0);
+      ctx.restore();
+    }
+    // 外周の電球
+    for(let i=0;i<24;i++){
+      const a = i * Math.PI*2/24;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(a)*(R-6), cy + Math.sin(a)*(R-6), 3.2, 0, Math.PI*2);
+      ctx.fillStyle = (i + Math.floor(performance.now()/250)) % 2 ? '#fff6b0' : '#c98a12'; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, size*0.11, 0, Math.PI*2);
+    const g = ctx.createRadialGradient(cx, cy - 10, 4, cx, cy, size*0.11);
+    g.addColorStop(0, '#fff3c4'); g.addColorStop(1, '#d4921a'); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#7a4d00'; ctx.stroke();
+    ctx.fillStyle = '#2a1a00'; ctx.font = `900 ${Math.round(size/16)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('N1', cx, cy + 1);
+  }
+  function segAtPointer(){
+    const n = items.length, seg = Math.PI*2/n;
+    let a = (-Math.PI/2 - rot) % (Math.PI*2); if(a < 0) a += Math.PI*2;
+    return Math.floor(a / seg);
+  }
+  function spin(){
+    items = remaining();
+    if(spinning || !items.length) return;
+    spinning = true; $('#spinBtn').disabled = true; setDrawMsg('');
+    const n = items.length, seg = Math.PI*2/n, k = rnd(n);
+    const base = -Math.PI/2 - (k + .5)*seg + (Math.random() - .5) * seg * .7;
+    let diff = (base - rot) % (Math.PI*2); if(diff < 0) diff += Math.PI*2;
+    const start = rot, target = rot + diff + Math.PI*2 * (5 + rnd(3));
+    const dur = 4800 + rnd(1200), t0 = performance.now();
+    let last = segAtPointer();
+    (function step(now){
+      const t = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - t, 4);
+      rot = start + (target - start) * e;
+      const s = segAtPointer(); if(s !== last){ last = s; Snd.tick(); }
+      draw();
+      if(t < 1) return requestAnimationFrame(step);
+      spinning = false;
+      const p = items[k];
+      const slot = assignSlot(id, p.id);
+      Snd.ding();
+      setDrawMsg(`🎉 ${esc(p.name)} さん → <span style="font-size:1.3em">${slot + 1}番</span>`);
+      setTimeout(() => {
+        items = remaining();
+        if(items.length === 1){
+          const last = items[0], s2 = assignSlot(id, last.id);
+          setDrawMsg(`🎉 ${esc(p.name)} さん → ${slot + 1}番<br><span class="small muted">最後の ${esc(last.name)} さんは ${s2 + 1}番 に決定</span>`);
+          items = remaining();
+        }
+        draw(); $('#spinBtn').disabled = !items.length;
+        if(!items.length) $('#spinBtn').textContent = '全員の順番が決まりました';
+      }, 1400);
+    })(t0);
+  }
+  layout(); draw();
+  if(!items.length){ $('#spinBtn').disabled = true; $('#spinBtn').textContent = '全員の順番が決まりました'; }
+  $('#spinBtn').onclick = spin;
+  // 電球の点滅
+  const blink = setInterval(() => { if(!document.body.contains(cv)) return clearInterval(blink); if(!spinning) draw(); }, 250);
+  redrawHook = () => { layout(); draw(); };
+}
+
+/* あみだくじ */
+function rungOk(rungs, c, y){ return rungs.every(r => !(Math.abs(r.c - c) <= 1 && Math.abs(r.y - y) < 0.05)); }
+function newAmida(st, parts){
+  const top = parts.filter(p => !st.order.includes(p.id)).map(p => p.id);
+  const slots = st.order.map((v, i) => v ? null : i).filter(v => v !== null);
+  const N = top.length, rungs = [];
+  for(let c=0; c<N-1; c++){
+    const k = 2 + rnd(3);
+    for(let i=0, tries=0; i<k && tries<50; tries++){
+      const y = 0.06 + Math.random()*0.88;
+      if(rungOk(rungs, c, y)){ rungs.push({c, y}); i++; }
+    }
+  }
+  st.amida = {top, slots, rungs, done:{}};
+}
+function amidaValid(st, parts){
+  const A = st.amida; if(!A || A.top.length !== A.slots.length || !A.top.length) return false;
+  const ids = new Set(parts.map(p => p.id));
+  for(const pid of A.top){
+    if(!ids.has(pid)) return false;
+    if(pid in A.done){ if(st.order[A.slots[A.done[pid]]] !== pid) return false; }
+    else if(st.order.includes(pid)) return false;
+  }
+  const doneCols = new Set(Object.values(A.done));
+  for(let j=0;j<A.slots.length;j++) if(!doneCols.has(j) && st.order[A.slots[j]]) return false;
+  for(const p of parts) if(!st.order.includes(p.id) && !A.top.includes(p.id)) return false;
+  return true;
+}
+function amidaPath(A, c){
+  let col = c, cur = -1; const pts = [[col, 0]];
+  for(;;){
+    let best = null;
+    for(const r of A.rungs) if(r.y > cur && (r.c === col || r.c === col - 1) && (!best || r.y < best.y)) best = r;
+    if(!best) break;
+    pts.push([col, best.y]); col = best.c === col ? col + 1 : col - 1; pts.push([col, best.y]); cur = best.y;
+  }
+  pts.push([col, 1]);
+  return {pts, end:col};
+}
+function mountAmida(area, id){
+  const st = getStage(id), parts = stageParticipants(id);
+  if(!amidaValid(st, parts)){
+    if(parts.some(p => !st.order.includes(p.id))) newAmida(st, parts); else st.amida = null;
+    save();
+  }
+  const A = st.amida;
+  if(!A){
+    area.innerHTML = `<div class="empty-msg">全員の発表順が決まっています 🎉<br><span class="small">やり直す場合は「順番をやり直す」を押してください。</span></div>`;
+    return;
+  }
+  const pmap = Object.fromEntries(parts.map(p => [p.id, p]));
+  area.innerHTML = `
+    <div class="hint">① 縦線の間をクリックすると横線を追加できます（スタート前のみ）　② 上の名前をクリックすると、その人のあみだが進みます</div>
+    <canvas id="amidaCv"></canvas>
+    <div class="draw-msg" id="drawMsg"></div>
+    <div class="row center">
+      <button class="btn primary big" id="amidaAll">全員スタート</button>
+      <button class="btn" id="amidaNew">横線を引き直す</button>
+    </div>`;
+  const cv = $('#amidaCv'), ctx = cv.getContext('2d');
+  const N = A.top.length;
+  let W = 800, H = 460, busy = false, anim = null;
+  const LT = 70, LBm = 70;
+  const colors = A.top.map((_, i) => PALETTE[i % PALETTE.length]);
+  const X = c => (c + .5) * W / N;
+  const Y = y => LT + y * (H - LT - LBm);
+
+  function layout(){
+    W = cv.clientWidth || 800; H = Math.max(360, Math.min(560, innerHeight - 340));
+    const dpr = devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function drawPoly(pts, upto, color){
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 7; ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.shadowColor = color; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.moveTo(X(pts[0][0]), Y(pts[0][1]));
+    let rem = upto;
+    for(let i=1;i<pts.length;i++){
+      const x0 = X(pts[i-1][0]), y0 = Y(pts[i-1][1]), x1 = X(pts[i][0]), y1 = Y(pts[i][1]);
+      const L = Math.hypot(x1 - x0, y1 - y0);
+      if(rem >= L){ ctx.lineTo(x1, y1); rem -= L; }
+      else { const f = rem / L; ctx.lineTo(x0 + (x1 - x0)*f, y0 + (y1 - y0)*f); break; }
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  function polyLen(pts){ let L = 0; for(let i=1;i<pts.length;i++) L += Math.hypot(X(pts[i][0]) - X(pts[i-1][0]), Y(pts[i][1]) - Y(pts[i-1][1])); return L; }
+  function label(x, y, w, h, text, bg, fg, fsMax){
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x - w/2, y, w, h, 10); ctx.fill();
+    let fs = fsMax; ctx.font = `900 ${fs}px sans-serif`;
+    while(ctx.measureText(text).width > w - 12 && fs > 10){ fs--; ctx.font = `900 ${fs}px sans-serif`; }
+    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + h/2 + 1);
+  }
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    const colW = W / N, bw = Math.min(180, colW - 10);
+    ctx.strokeStyle = '#8c95d6'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for(let c=0;c<N;c++){ ctx.beginPath(); ctx.moveTo(X(c), Y(0)); ctx.lineTo(X(c), Y(1)); ctx.stroke(); }
+    for(const r of A.rungs){ ctx.beginPath(); ctx.moveTo(X(r.c), Y(r.y)); ctx.lineTo(X(r.c + 1), Y(r.y)); ctx.stroke(); }
+    A.top.forEach((pid, c) => { if(pid in A.done) drawPoly(amidaPath(A, c).pts, 1e9, colors[c]); });
+    if(anim) drawPoly(anim.pts, anim.prog, colors[anim.c]);
+    const endCol = {}; A.top.forEach((pid, c) => { if(pid in A.done) endCol[A.done[pid]] = c; });
+    A.top.forEach((pid, c) => {
+      const done = pid in A.done, active = anim && anim.c === c;
+      label(X(c), 8, bw, 48, pmap[pid] ? pmap[pid].name : '?', done || active ? colors[c] : '#2b3374', done || active ? '#14102a' : '#fff', 20);
+    });
+    for(let j=0;j<N;j++){
+      const c = endCol[j];
+      if(c !== undefined) label(X(j), H - 58, bw, 50, `${A.slots[j] + 1}番`, colors[c], '#14102a', 24);
+      else label(X(j), H - 58, bw, 50, '？', '#2b3374', '#ffe08a', 24);
+    }
+  }
+  function trace(c){
+    return new Promise(res => {
+      const pid = A.top[c];
+      if(busy || pid in A.done) return res();
+      busy = true;
+      const {pts, end} = amidaPath(A, c), L = polyLen(pts), speed = Math.max(350, L / 3.2);
+      anim = {c, pts, prog:0}; let lastT = performance.now(), lastTurn = 0;
+      (function step(now){
+        anim.prog += speed * (now - lastT) / 1000; lastT = now;
+        // 曲がり角でカチッ
+        let acc = 0, turns = 0;
+        for(let i=1;i<pts.length;i++){ acc += Math.hypot(X(pts[i][0]) - X(pts[i-1][0]), Y(pts[i][1]) - Y(pts[i-1][1])); if(anim.prog >= acc) turns = i; }
+        if(turns > lastTurn){ lastTurn = turns; Snd.tick(); }
+        draw();
+        if(anim.prog < L) return requestAnimationFrame(step);
+        anim = null; busy = false;
+        A.done[pid] = end; assignSlot(id, pid, A.slots[end]);
+        Snd.ding();
+        setDrawMsg(`🎉 ${esc(pmap[pid].name)} さん → <span style="font-size:1.3em">${A.slots[end] + 1}番</span>`);
+        draw(); updateBtns(); res();
+      })(lastT);
+    });
+  }
+  function updateBtns(){
+    const started = Object.keys(A.done).length > 0, finished = Object.keys(A.done).length === N;
+    $('#amidaNew').disabled = started || busy;
+    $('#amidaAll').disabled = finished || busy;
+    if(finished) $('#amidaAll').textContent = '全員の順番が決まりました';
+  }
+  cv.onclick = async e => {
+    if(busy) return;
+    const rc = cv.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+    if(y < 60){ const c = Math.floor(x / (W / N)); if(c >= 0 && c < N){ await trace(c); updateBtns(); } return; }
+    if(Object.keys(A.done).length) return toast('スタート後は横線を追加できません');
+    if(y < Y(0) + 6 || y > Y(1) - 6) return;
+    const c = Math.floor(x / (W / N) - .5);
+    if(c < 0 || c >= N - 1) return;
+    const ny = (y - Y(0)) / (Y(1) - Y(0));
+    if(!rungOk(A.rungs, c, ny)) return toast('近くに横線があるため追加できません');
+    A.rungs.push({c, y:ny}); save(); Snd.tick(); draw();
+  };
+  $('#amidaAll').onclick = async () => {
+    $('#amidaAll').disabled = true; $('#amidaNew').disabled = true;
+    for(let c=0;c<N;c++){ if(!(A.top[c] in A.done)){ await trace(c); await sleep(500); } }
+    updateBtns();
+  };
+  $('#amidaNew').onclick = () => { newAmida(st, parts); save(); mountAmida(area, id); };
+  layout(); draw(); updateBtns();
+  redrawHook = () => { layout(); draw(); };
+}
+
+/* ---------- ② 採点 ---------- */
+function renderScore(id, sv){
+  const st = getStage(id), list = orderedParts(id);
+  let jt = UI.judgeTab[id] ?? 0;
+  if(jt !== 'sum' && (jt >= S.judges.length)) jt = S.judges.length ? 0 : 'sum';
+  const res = computeResults(id), resMap = Object.fromEntries(res.map(r => [r.id, r]));
+  const judgeDone = j => list.every(p => S.criteria.every(c => { const v = st.scores[p.id]?.[j]?.[c.id]; return v !== undefined && v !== null && v !== ''; }));
+  let body = '';
+  if(jt === 'sum'){
+    if(!UI.showSum[id]){
+      body = `<div class="sum-cover"><p class="muted">集計結果には順位が表示されます。プロジェクターに映している場合はご注意ください。</p>
+        <button class="btn primary" id="showSum">集計結果を表示</button></div>`;
+    } else {
+      body = `<div style="overflow:auto"><table class="score-table">
+        <thead><tr><th class="num">順</th><th>発表者</th>
+          ${S.judges.map(j => `<th class="num">${esc(j)}</th>`).join('')}
+          ${S.criteria.map(c => `<th class="num">${esc(c.name)}<br><span class="small">/${c.max}${S.scoreMode === 'sum' && S.judges.length > 1 ? '×' + S.judges.length : ''}</span></th>`).join('')}
+          <th class="num">${S.scoreMode === 'avg' ? '平均点' : '合計点'}</th><th class="num">順位</th></tr></thead>
+        <tbody>
+        ${list.map(p => { const r = resMap[p.id]; return `<tr>
+          <td class="num">${p.ord ? `<span class="ord">${p.ord}</span>` : '-'}</td>
+          <td><div class="pname">${esc(p.name)}</div><div class="ptheme">${esc(p.theme)}</div></td>
+          ${r.judgeTotals.map(t => `<td class="num">${t === null ? '<span class="ng">未</span>' : fmtScore(t)}</td>`).join('')}
+          ${r.critVals.map(v => `<td class="num">${fmtScore(v)}</td>`).join('')}
+          <td class="total">${fmtScore(r.total)}</td>
+          <td class="num" style="font-weight:900;font-size:18px">${r.hasScore ? r.rank + '位' + (r.tie ? '<br><span class="small muted">同点</span>' : '') : '-'}</td></tr>`; }).join('')}
+        </tbody></table></div>
+        <div class="row" style="margin-top:12px"><button class="btn sm" id="hideSum">隠す</button></div>`;
+    }
+  } else {
+    body = `<div style="overflow:auto"><table class="score-table">
+      <thead><tr><th class="num">順</th><th>発表者</th>
+        ${S.criteria.map(c => `<th class="num">${esc(c.name)}<br><span class="small">/${c.max}</span></th>`).join('')}
+        <th class="num">合計<br><span class="small">/${S.criteria.reduce((a, c) => a + (+c.max || 0), 0)}</span></th></tr></thead>
+      <tbody>
+      ${list.map(p => {
+        const js = st.scores[p.id]?.[jt] || {};
+        const tot = S.criteria.reduce((a, c) => a + (+js[c.id] || 0), 0);
+        return `<tr>
+          <td class="num">${p.ord ? `<span class="ord">${p.ord}</span>` : '-'}</td>
+          <td><div class="pname">${esc(p.name)}</div><div class="ptheme">${esc(p.theme)}</div></td>
+          ${S.criteria.map(c => `<td class="num"><input type="number" min="0" max="${c.max}" step="1" inputmode="numeric"
+              data-p="${p.id}" data-c="${c.id}" data-max="${c.max}" value="${js[c.id] ?? ''}"></td>`).join('')}
+          <td class="total" data-tot="${p.id}">${fmtScore(r2(tot))}</td></tr>`;
+      }).join('')}
+      </tbody></table></div>
+      <p class="muted small">Enterキーで次の入力欄へ移動します。満点を超える値は自動で満点に補正されます。</p>`;
+  }
+  sv.innerHTML = `<div class="panel">
+    <div class="judge-tabs">
+      ${S.judges.map((j, i) => `<button class="btn ${jt === i ? 'on' : ''}" data-jt="${i}">${esc(j)} ${judgeDone(i) ? '<span class="ok">✓</span>' : ''}</button>`).join('')}
+      <span class="spacer"></span>
+      <button class="btn ${jt === 'sum' ? 'on' : ''}" data-jt="sum">📊 集計</button>
+    </div>
+    ${S.judges.length ? '' : '<div class="warn">審査員が登録されていません。⚙ 設定 から追加してください。</div>'}
+    ${body}
+  </div>`;
+  $$('[data-jt]', sv).forEach(b => b.onclick = () => { UI.judgeTab[id] = b.dataset.jt === 'sum' ? 'sum' : +b.dataset.jt; renderScore(id, sv); });
+  const ss = $('#showSum'); if(ss) ss.onclick = () => { UI.showSum[id] = true; renderScore(id, sv); };
+  const hs = $('#hideSum'); if(hs) hs.onclick = () => { UI.showSum[id] = false; renderScore(id, sv); };
+  if(jt !== 'sum'){
+    const inputs = $$('input[data-p]', sv);
+    inputs.forEach((inp, idx) => {
+      inp.addEventListener('input', () => {
+        const pid = inp.dataset.p, cid = inp.dataset.c, max = +inp.dataset.max;
+        st.scores[pid] ??= {}; st.scores[pid][jt] ??= {};
+        if(inp.value === ''){ delete st.scores[pid][jt][cid]; }
+        else {
+          let v = parseFloat(inp.value);
+          if(isNaN(v)) return;
+          if(v > max){ v = max; inp.value = v; }
+          if(v < 0){ v = 0; inp.value = v; }
+          st.scores[pid][jt][cid] = v;
+        }
+        save();
+        const js = st.scores[pid][jt];
+        $(`[data-tot="${pid}"]`, sv).textContent = fmtScore(r2(S.criteria.reduce((a, c) => a + (+js[c.id] || 0), 0)));
+        const tab = $(`[data-jt="${jt}"]`, sv);
+        tab.innerHTML = esc(S.judges[jt]) + (judgeDone(jt) ? ' <span class="ok">✓</span>' : '');
+      });
+      inp.addEventListener('keydown', e => {
+        if(e.key === 'Enter'){ e.preventDefault(); const n = inputs[idx + 1]; if(n){ n.focus(); n.select(); } }
+      });
+      inp.addEventListener('focus', () => inp.select());
+    });
+  }
+}
+
+/* ---------- ③ 結果発表（スロット） ---------- */
+function makeStrip(win, items){
+  win.innerHTML = `<div class="strip">${items.map(t => `<div class="reel-item">${esc(t)}</div>`).join('')}</div>`;
+  return $('.strip', win);
+}
+function spinReel(win, pool, target, dur){
+  return new Promise(res => {
+    const items = [];
+    const n = Math.max(24, Math.round(dur / 90));
+    for(let i=0;i<n;i++) items.push(pool[rnd(pool.length)]);
+    items.push(target);
+    const strip = makeStrip(win, items), h = win.clientHeight;
+    win.classList.add('spinning');
+    strip.style.transition = 'none'; strip.style.transform = 'translateY(0)';
+    void strip.offsetHeight;
+    strip.style.transition = `transform ${dur}ms cubic-bezier(.15,.75,.2,1)`;
+    strip.style.transform = `translateY(${-(items.length - 1) * h}px)`;
+    // 回転中のカチカチ音
+    const t0 = performance.now();
+    const tk = setInterval(() => {
+      const t = (performance.now() - t0) / dur;
+      if(t >= 1) return clearInterval(tk);
+      if(Math.random() < 1 - t) Snd.tick();
+    }, 70);
+    setTimeout(() => { win.classList.remove('spinning'); clearInterval(tk); res(); }, dur + 30);
+  });
+}
+function renderReveal(id, sv){
+  const st = getStage(id), res = computeResults(id), N = res.length;
+  if(st.revealStep > N) st.revealStep = N;
+  const step = st.revealStep;
+  const incomplete = res.filter(r => !r.complete);
+  const isFinal = id === 'final';
+  sv.innerHTML = `
+  ${incomplete.length ? `<div class="warn">⚠ 採点が未完了の発表者がいます：${incomplete.map(r => esc(r.name)).join('、')}</div>` : ''}
+  <div class="reveal">
+    <div class="panel slot-stage">
+      <div class="rank-label" id="rankLabel">${step ? '第' + res[N - step].rank + '位' : '結果発表'}</div>
+      <div class="slot-machine">
+        <div class="lights"></div>
+        <div class="reel-window name" id="nameReel"></div>
+        <div class="score-row"><div class="score-reels" id="scoreReels"></div><span class="pt">点</span></div>
+        <div class="theme-line" id="themeLine"></div>
+      </div>
+      <div class="controls">
+        <button class="btn primary big" id="nextBtn"></button>
+        <button class="btn" id="allBtn">残りを一覧表示</button>
+        <button class="btn danger" id="resetReveal">最初から</button>
+      </div>
+    </div>
+    <div class="panel board">
+      <h3>${esc(stageName(id))} 順位</h3>
+      <ol id="board"></ol>
+    </div>
+  </div>`;
+  const nameReel = $('#nameReel'), scoreReels = $('#scoreReels');
+  function showStatic(r){
+    makeStrip(nameReel, [r ? r.name : '？？？']);
+    const s = r ? fmtScore(r.total) : '??';
+    scoreReels.innerHTML = [...s].map(ch => /\d|\?/.test(ch) ? `<div class="reel-window digit"><div class="strip"><div class="reel-item">${ch}</div></div></div>` : `<span class="static-char">${esc(ch)}</span>`).join('');
+    $('#themeLine').textContent = r ? (isFinal ? r.regionName + '代表｜' : '') + r.theme : '';
+  }
+  function renderBoard(flash){
+    const s = st.revealStep;
+    $('#board').innerHTML = res.map((r, i) => {
+      const shown = i >= N - s;
+      return `<li class="${shown ? '' : 'hidden'} ${shown && r.rank === 1 ? 'first' : ''} ${flash === i ? 'show' : ''}">
+        <span class="rk">${shown ? (r.rank === 1 ? '👑 ' : '') + r.rank + '位' : (i + 1) + '位'}</span>
+        <span class="nm">${shown ? esc(r.name) : '？？？'}</span>
+        <span class="sc">${shown ? fmtScore(r.total) + '点' : ''}</span></li>`;
+    }).join('');
+  }
+  function updateNext(){
+    const s = st.revealStep, b = $('#nextBtn');
+    if(s >= N){ b.textContent = '発表終了'; b.disabled = true; $('#allBtn').disabled = true; return; }
+    const r = res[N - 1 - s];
+    b.disabled = false; $('#allBtn').disabled = false;
+    b.textContent = r.rank === 1 ? (isFinal ? '🏆 優勝者を発表！' : '🏆 第1位を発表！') : `第${r.rank}位を発表`;
+  }
+  showStatic(step ? res[N - step] : null); renderBoard(); updateNext();
+
+  let running = false;
+  $('#nextBtn').onclick = async () => {
+    if(running || st.revealStep >= N) return;
+    if(st.revealStep === 0 && incomplete.length && !confirm('採点が未完了の発表者がいます。このまま発表しますか？')) return;
+    running = true; $('#nextBtn').disabled = true; $('#allBtn').disabled = true; $('#resetReveal').disabled = true;
+    const idx = N - 1 - st.revealStep, r = res[idx], first = r.rank === 1;
+    const label = $('#rankLabel');
+    label.textContent = first ? (isFinal ? '優勝は…' : '第1位は…') : `第${r.rank}位は…`;
+    $('#themeLine').textContent = '';
+    // 点数リールを「?」に
+    const s = fmtScore(r.total);
+    scoreReels.innerHTML = [...s].map(ch => /\d/.test(ch) ? `<div class="reel-window digit"><div class="strip"><div class="reel-item">?</div></div></div>` : `<span class="static-char">${esc(ch)}</span>`).join('');
+    const nameDur = first ? 6000 : 3400;
+    Snd.drumroll(nameDur / 1000);
+    const pool = res.map(x => x.name);
+    await spinReel(nameReel, pool, r.name, nameDur);
+    Snd.crash();
+    label.textContent = `第${r.rank}位${r.tie ? '（同点）' : ''}`;
+    $('#themeLine').textContent = (isFinal ? r.regionName + '代表｜' : '') + r.theme;
+    await sleep(500);
+    const digitWins = $$('.reel-window.digit', scoreReels), digits = [...s].filter(ch => /\d/.test(ch));
+    await Promise.all(digitWins.map((w, i) => spinReel(w, '0123456789'.split(''), digits[i], 1100 + i*550)));
+    Snd.ding();
+    st.revealStep++; save();
+    renderBoard(idx);
+    if(first){
+      Snd.fanfare(); confetti(7000);
+      setTimeout(() => banner(isFinal ? '🏆 優勝 🏆' : '🏆 第1位 🏆', r.name, isFinal ? `${S.title} 優勝！` : `${stageName(id)} 1位 ― 決勝進出！`), 400);
+    }
+    running = false; $('#resetReveal').disabled = false; updateNext();
+  };
+  $('#allBtn').onclick = () => {
+    if(!confirm('残りの順位を演出なしで一覧に表示しますか？')) return;
+    st.revealStep = N; save(); renderBoard(); showStatic(res[0]); $('#rankLabel').textContent = '第1位'; updateNext();
+  };
+  $('#resetReveal').onclick = () => {
+    if(!confirm('結果発表を最初からやり直しますか？（採点は消えません）')) return;
+    st.revealStep = 0; save(); renderReveal(id, sv);
+  };
+}
+
+/* ========================================================= */
+render();
+</script>
+</body>
+</html>
