@@ -1073,7 +1073,16 @@ function renderScore(id, sv){
     </div>
     ${S.judges.length ? '' : '<div class="warn">審査員が登録されていません。⚙ 設定 から追加してください。</div>'}
     ${body}
+    <div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+      <span class="spacer"></span>
+      <button class="btn sm danger" id="clearStageScores">🗑 ${esc(stageName(id))}の点数をすべてクリア</button>
+    </div>
   </div>`;
+  $('#clearStageScores').onclick = () => {
+    if(!confirm(`${stageName(id)}の点数（全審査員分）と結果発表の進み具合をクリアします。\n発表順・参加者・採点基準は残ります。元に戻せません。よろしいですか？`)) return;
+    st.scores = {}; st.revealStep = 0; UI.showSum[id] = false;
+    save(); toast(`${stageName(id)}の点数をクリアしました`); renderScore(id, sv);
+  };
   $$('[data-jt]', sv).forEach(b => b.onclick = () => { UI.judgeTab[id] = b.dataset.jt === 'sum' ? 'sum' : +b.dataset.jt; renderScore(id, sv); });
   const ss = $('#showSum'); if(ss) ss.onclick = () => { UI.showSum[id] = true; renderScore(id, sv); };
   const hs = $('#hideSum'); if(hs) hs.onclick = () => { UI.showSum[id] = false; renderScore(id, sv); };
