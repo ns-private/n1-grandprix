@@ -596,7 +596,11 @@ function findParticipant(pid){
   for(const r of S.regions){ const p = r.participants.find(x => x.id === pid); if(p) return {...p, regionId:r.id, regionName:r.name}; }
   return null;
 }
+// 決勝の審査員は、各地区の審査員全員（自動）。地区ごとに同じ ID があり得るので「地区ID.審査員ID」で区別する
 function judgesOf(id){
+  if(id === 'final'){
+    return S.regions.flatMap(r => judgesOf(r.id).map(j => ({id:`${r.id}.${j.id}`, name:`${j.name}（${r.name}）`})));
+  }
   S.stageJudges ??= {};
   if(!Array.isArray(S.stageJudges[id])) S.stageJudges[id] = DEFAULT_JUDGES();
   return S.stageJudges[id];
@@ -738,7 +742,14 @@ function renderSettings(){
       </section>
       <section class="panel">
         <h2>🧑‍⚖️ 審査員 <span class="muted small" style="font-weight:500">ステージごとに設定</span></h2>
-        ${stageIdsOf(S).map(sid => `
+        ${stageIdsOf(S).map(sid => sid === 'final' ? `
+        <div class="judge-block">
+          <div class="row" style="margin-bottom:4px">
+            <strong>${esc(stageName(sid))}</strong><span class="muted small">（${judgesOf(sid).length}名・各地区の審査員全員）</span>
+          </div>
+          <div class="muted small" style="line-height:1.8">${judgesOf(sid).map(j => esc(j.name)).join('、') || '審査員がいません'}</div>
+          <div class="muted small">地区の審査員を追加・変更すると、決勝にも自動で反映されます。</div>
+        </div>` : `
         <div class="judge-block">
           <div class="row" style="margin-bottom:4px">
             <strong>${esc(stageName(sid))}</strong><span class="muted small">（${judgesOf(sid).length}名）</span>
@@ -828,9 +839,11 @@ function renderSettings(){
     else if(d.addJudge !== undefined){ const js = judgesOf(d.addJudge); js.push({id:'j' + uid(), name:'審査員' + (js.length + 1)}); }
     else if(d.delJudge !== undefined){
       const [sid, i] = d.delJudge.split(':'), js = judgesOf(sid), jg = js[+i];
-      if(!confirm(`${stageName(sid)}の「${jg.name}」を削除しますか？\nこの審査員が${stageName(sid)}で付けた点数も削除されます。`)) return;
+      if(!confirm(`${stageName(sid)}の「${jg.name}」を削除しますか？\nこの審査員が${stageName(sid)}と決勝で付けた点数も削除されます。`)) return;
       js.splice(+i, 1);
       Object.values(S.stages[sid]?.scores || {}).forEach(ps => { delete ps[jg.id]; });
+      // 決勝でこの審査員が付けた点数も消す
+      Object.values(S.stages.final?.scores || {}).forEach(ps => { delete ps[`${sid}.${jg.id}`]; });
     }
     else if(d.addP !== undefined){ S.regions[+d.addP].participants.push(P('p' + uid(), '', '', '', '')); }
     else if(d.delP !== undefined){
