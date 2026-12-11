@@ -86,6 +86,8 @@ td.num,th.num{text-align:center}
 .region-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .region-head input{max-width:160px;font-weight:800;font-size:17px}
 .crit-total{margin-top:8px;font-weight:700}
+.judge-block{padding:10px 0 12px;border-bottom:1px dashed var(--line)}
+.judge-block:last-of-type{border-bottom:none}
 .crit-total.bad{color:var(--red)}
 
 /* ステージ */
@@ -232,8 +234,10 @@ const SOUND_KEY = 'n1gp-sound';
 const PALETTE = ['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#38d9a9','#4dabf7','#748ffc','#da77f2','#f783ac','#a9e34b','#3bc9db','#ff922b'];
 
 function P(id, name, theme, field, mentor){ return {id, name, theme, field, mentor}; }
+const DEFAULT_JUDGES = () => [{id:'j1', name:'審査員1'}, {id:'j2', name:'審査員2'}, {id:'j3', name:'審査員3'}];
+const stageIdsOf = s => [...(s.regions || []).map(r => r.id), 'final'];
 function DEFAULT(){
-  return {
+  const d = {
     title: '第16回 N1グランプリ',
     criteria: [
       {id:'c1', name:'技術力', max:30},
@@ -242,7 +246,6 @@ function DEFAULT(){
       {id:'c4', name:'プレゼン力', max:10},
       {id:'c5', name:'資料の出来栄え', max:10},
     ],
-    judges: [{id:'j1', name:'審査員1'}, {id:'j2', name:'審査員2'}, {id:'j3', name:'審査員3'}],
     scoreMode: 'sum',
     regions: [
       {id:'matsumoto', name:'松本', participants:[
@@ -270,18 +273,30 @@ function DEFAULT(){
     stages: {},
     finalOverride: {},
   };
+  d.stageJudges = Object.fromEntries(stageIdsOf(d).map(id => [id, DEFAULT_JUDGES()]));
+  return d;
 }
-// v1（単独版）の書き出しデータも読めるように、審査員を {id, name} 形式にそろえる
-function migrate(s){
-  s = Object.assign(DEFAULT(), s);
+// 古いデータも読めるようにそろえる
+//  - v1（単独版）：審査員が文字列、点数が審査員の番号で保存されている
+//  - v2.1 まで：審査員が全ステージ共通（judges）→ 各ステージに同じ審査員を設定した状態にする
+function migrate(src){
+  src = src || {};
+  const hadStageJudges = !!(src.stageJudges && typeof src.stageJudges === 'object');
+  const s = Object.assign(DEFAULT(), src);
   delete s.sound;
-  if(s.judges.some(j => typeof j === 'string')){
-    const ids = s.judges.map((j, i) => typeof j === 'string' ? 'j' + (i + 1) : j.id);
-    s.judges = s.judges.map((j, i) => typeof j === 'string' ? {id:ids[i], name:j} : j);
+  let legacy = Array.isArray(src.judges) ? src.judges : null;
+  if(legacy && legacy.some(j => typeof j === 'string')){
+    const ids = legacy.map((j, i) => typeof j === 'string' ? 'j' + (i + 1) : j.id);
+    legacy = legacy.map((j, i) => typeof j === 'string' ? {id:ids[i], name:j} : j);
     Object.values(s.stages || {}).forEach(st => Object.values(st.scores || {}).forEach(ps => {
       Object.keys(ps).forEach(k => { if(/^\d+$/.test(k) && ids[+k]){ ps[ids[+k]] = ps[k]; delete ps[k]; } });
     }));
   }
+  if(!hadStageJudges) s.stageJudges = {};
+  stageIdsOf(s).forEach(id => {
+    if(!Array.isArray(s.stageJudges[id])) s.stageJudges[id] = (legacy || DEFAULT_JUDGES()).map(j => ({...j}));
+  });
+  delete s.judges;
   return s;
 }
 function load(){
@@ -306,7 +321,7 @@ function save(){
    画面のデータを「キー → 値」に分解し、変わったキーだけを送る。
    ほかの拠点の変更は数秒ごとに取りに行き、操作中でなければ画面に反映する。
    ========================================================= */
-const SYNC_CFG_KEYS = ['title', 'scoreMode', 'judges', 'criteria', 'regions', 'finalOverride'];
+const SYNC_CFG_KEYS = ['title', 'scoreMode', 'stageJudges', 'criteria', 'regions', 'finalOverride'];
 const SYNC_ST_KEYS = ['order', 'revealStep', 'drawMode', 'amida'];
 function flatten(s){
   const kv = {};
@@ -321,13 +336,14 @@ function flatten(s){
   return kv;
 }
 function unflatten(kv){
-  const s = DEFAULT(); s.stages = {};
+  const s = DEFAULT(); s.stages = {}; delete s.stageJudges;
   const P = v => { try{ return JSON.parse(v); }catch(e){ return undefined; } };
   const stg = sid => s.stages[sid] ??= {order:[], scores:{}, revealStep:0, drawMode:'roulette', amida:null};
   for(const [k, v] of Object.entries(kv)){
     const a = k.split(':'), val = P(v);
     if(val === undefined) continue;
     if(a[0] === 'cfg' && SYNC_CFG_KEYS.includes(a[1])) s[a[1]] = val;
+    else if(k === 'cfg:judges') s.judges = val;   // v2.1 までの共通審査員（migrate で各ステージへ）
     else if(a[0] === 'st' && a.length === 3 && SYNC_ST_KEYS.includes(a[2])) stg(a[1])[a[2]] = val;
     else if(a[0] === 'sc' && a.length === 5){
       const sc = stg(a[1]).scores; ((sc[a[2]] ??= {})[a[3]] ??= {})[a[4]] = val;
@@ -580,6 +596,11 @@ function findParticipant(pid){
   for(const r of S.regions){ const p = r.participants.find(x => x.id === pid); if(p) return {...p, regionId:r.id, regionName:r.name}; }
   return null;
 }
+function judgesOf(id){
+  S.stageJudges ??= {};
+  if(!Array.isArray(S.stageJudges[id])) S.stageJudges[id] = DEFAULT_JUDGES();
+  return S.stageJudges[id];
+}
 function stageName(id){ if(id === 'final') return '決勝'; const r = regionById(id); return r ? r.name + ' 予選' : id; }
 function getStage(id){
   if(!S.stages[id]) S.stages[id] = {order:[], scores:{}, revealStep:0, drawMode:'roulette', amida:null};
@@ -623,7 +644,8 @@ function computeResults(id){
     const sc = st.scores[p.id] || {};
     const critSum = crit.map(() => 0), judgeTotals = [];
     let filled = 0, complete = true, hasScore = false;
-    S.judges.forEach(jg => {
+    const judges = judgesOf(id);
+    judges.forEach(jg => {
       const js = sc[jg.id] || {}; let t = 0, any = false;
       crit.forEach((c, ci) => {
         const v = js[c.id];
@@ -636,7 +658,7 @@ function computeResults(id){
     const div = S.scoreMode === 'avg' ? Math.max(1, filled) : 1;
     const critVals = critSum.map(v => r2(v / div));
     const total = r2(critSum.reduce((a, b) => a + b, 0) / div);
-    return {...p, judgeTotals, critVals, total, complete: complete && S.judges.length > 0, hasScore};
+    return {...p, judgeTotals, critVals, total, complete: complete && judges.length > 0, hasScore};
   });
   rows.sort((a, b) => {
     if(b.total !== a.total) return b.total - a.total;
@@ -715,15 +737,21 @@ function renderSettings(){
         <p class="muted small">同点の場合は、上の項目から順に点数の高い方を上位とします。</p>
       </section>
       <section class="panel">
-        <h2>🧑‍⚖️ 審査員</h2>
-        <table><tbody>
-          ${S.judges.map((j, i) => `<tr><td style="width:36px" class="muted">${i+1}</td>
-            <td><input type="text" data-judge="${i}" value="${esc(j.name)}"></td>
-            <td style="width:40px"><button class="btn sm danger" data-del-judge="${i}" title="削除">✕</button></td></tr>`).join('')}
-        </tbody></table>
-        <div class="row" style="margin-top:10px">
-          <button class="btn sm" id="addJudge">＋ 審査員を追加</button>
-        </div>
+        <h2>🧑‍⚖️ 審査員 <span class="muted small" style="font-weight:500">ステージごとに設定</span></h2>
+        ${stageIdsOf(S).map(sid => `
+        <div class="judge-block">
+          <div class="row" style="margin-bottom:4px">
+            <strong>${esc(stageName(sid))}</strong><span class="muted small">（${judgesOf(sid).length}名）</span>
+            <span class="spacer"></span>
+            <button class="btn sm" data-add-judge="${sid}">＋ 追加</button>
+          </div>
+          <table><tbody>
+            ${judgesOf(sid).map((j, i) => `<tr><td style="width:36px" class="muted">${i+1}</td>
+              <td><input type="text" data-judge="${sid}:${i}" value="${esc(j.name)}"></td>
+              <td style="width:40px"><button class="btn sm danger" data-del-judge="${sid}:${i}" title="削除">✕</button></td></tr>`).join('')}
+          </tbody></table>
+          ${judgesOf(sid).length ? '' : '<div class="muted small">審査員がいません</div>'}
+        </div>`).join('')}
         <div class="row" style="margin-top:14px">
           <span>集計方法</span>
           <select id="scoreMode" style="width:auto">
@@ -784,7 +812,7 @@ function renderSettings(){
       const tot = S.criteria.reduce((a, c) => a + (+c.max || 0), 0);
       $('#critTotal').textContent = `合計 ${tot} 点`;
     }
-    else if(d.judge !== undefined) S.judges[+d.judge].name = t.value;
+    else if(d.judge !== undefined){ const [sid, i] = d.judge.split(':'); judgesOf(sid)[+i].name = t.value; }
     else if(d.regionName !== undefined){ S.regions[+d.regionName].name = t.value; renderNav(); }
     else if(d.r !== undefined) S.regions[+d.r].participants[+d.p][d.f] = t.value;
     save();
@@ -797,12 +825,12 @@ function renderSettings(){
     const d = t.dataset;
     if(t.id === 'addCrit'){ S.criteria.push({id:'c' + uid(), name:'新しい項目', max:10}); }
     else if(d.delCrit !== undefined){ if(!confirm(`採点項目「${S.criteria[+d.delCrit].name}」を削除しますか？`)) return; S.criteria.splice(+d.delCrit, 1); }
-    else if(t.id === 'addJudge'){ S.judges.push({id:'j' + uid(), name:'審査員' + (S.judges.length + 1)}); }
+    else if(d.addJudge !== undefined){ const js = judgesOf(d.addJudge); js.push({id:'j' + uid(), name:'審査員' + (js.length + 1)}); }
     else if(d.delJudge !== undefined){
-      const jg = S.judges[+d.delJudge];
-      if(!confirm(`「${jg.name}」を削除しますか？\nこの審査員の採点も削除されます。`)) return;
-      S.judges.splice(+d.delJudge, 1);
-      Object.values(S.stages).forEach(st => Object.values(st.scores).forEach(ps => { delete ps[jg.id]; }));
+      const [sid, i] = d.delJudge.split(':'), js = judgesOf(sid), jg = js[+i];
+      if(!confirm(`${stageName(sid)}の「${jg.name}」を削除しますか？\nこの審査員が${stageName(sid)}で付けた点数も削除されます。`)) return;
+      js.splice(+i, 1);
+      Object.values(S.stages[sid]?.scores || {}).forEach(ps => { delete ps[jg.id]; });
     }
     else if(d.addP !== undefined){ S.regions[+d.addP].participants.push(P('p' + uid(), '', '', '', '')); }
     else if(d.delP !== undefined){
@@ -1238,9 +1266,10 @@ function mountAmida(area, id){
 /* ---------- ② 採点 ---------- */
 function renderScore(id, sv){
   const st = getStage(id), list = orderedParts(id);
-  let jt = UI.judgeTab[id] ?? (S.judges[0]?.id ?? 'sum');
-  if(jt !== 'sum' && !S.judges.some(j => j.id === jt)) jt = S.judges[0]?.id ?? 'sum';
-  const jname = jid => (S.judges.find(j => j.id === jid) || {}).name || '';
+  const judges = judgesOf(id);
+  let jt = UI.judgeTab[id] ?? (judges[0]?.id ?? 'sum');
+  if(jt !== 'sum' && !judges.some(j => j.id === jt)) jt = judges[0]?.id ?? 'sum';
+  const jname = jid => (judges.find(j => j.id === jid) || {}).name || '';
   const res = computeResults(id), resMap = Object.fromEntries(res.map(r => [r.id, r]));
   const judgeDone = j => list.every(p => S.criteria.every(c => { const v = st.scores[p.id]?.[j]?.[c.id]; return v !== undefined && v !== null && v !== ''; }));
   let body = '';
@@ -1251,8 +1280,8 @@ function renderScore(id, sv){
     } else {
       body = `<div style="overflow:auto"><table class="score-table">
         <thead><tr><th class="num">順</th><th>発表者</th>
-          ${S.judges.map(j => `<th class="num">${esc(j.name)}</th>`).join('')}
-          ${S.criteria.map(c => `<th class="num">${esc(c.name)}<br><span class="small">/${c.max}${S.scoreMode === 'sum' && S.judges.length > 1 ? '×' + S.judges.length : ''}</span></th>`).join('')}
+          ${judges.map(j => `<th class="num">${esc(j.name)}</th>`).join('')}
+          ${S.criteria.map(c => `<th class="num">${esc(c.name)}<br><span class="small">/${c.max}${S.scoreMode === 'sum' && judges.length > 1 ? '×' + judges.length : ''}</span></th>`).join('')}
           <th class="num">${S.scoreMode === 'avg' ? '平均点' : '合計点'}</th><th class="num">順位</th></tr></thead>
         <tbody>
         ${list.map(p => { const r = resMap[p.id]; return `<tr>
@@ -1286,11 +1315,11 @@ function renderScore(id, sv){
   }
   sv.innerHTML = `<div class="panel">
     <div class="judge-tabs">
-      ${S.judges.map(j => `<button class="btn ${jt === j.id ? 'on' : ''}" data-jt="${esc(j.id)}">${esc(j.name)} ${judgeDone(j.id) ? '<span class="ok">✓</span>' : ''}</button>`).join('')}
+      ${judges.map(j => `<button class="btn ${jt === j.id ? 'on' : ''}" data-jt="${esc(j.id)}">${esc(j.name)} ${judgeDone(j.id) ? '<span class="ok">✓</span>' : ''}</button>`).join('')}
       <span class="spacer"></span>
       <button class="btn ${jt === 'sum' ? 'on' : ''}" data-jt="sum">📊 集計</button>
     </div>
-    ${S.judges.length ? '' : '<div class="warn">審査員が登録されていません。⚙ 設定 から追加してください。</div>'}
+    ${judges.length ? '' : `<div class="warn">${esc(stageName(id))}の審査員が登録されていません。⚙ 設定 から追加してください。</div>`}
     ${body}
     <div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
       <span class="spacer"></span>

@@ -7,7 +7,7 @@
  *   { action: 'apply', ops: [{k, v} | {k, d:1}] } → 書き込み / 削除して全データを返す
  *
  * キーの形式 (値はすべて JSON 文字列)
- *   cfg:<項目>                          大会名・採点基準・審査員・参加者など
+ *   cfg:<項目>                          大会名・採点基準・ステージごとの審査員・参加者など
  *   st:<ステージ>:<項目>                 発表順・あみだくじ・結果発表の進み具合
  *   sc:<ステージ>:<参加者>:<審査員>:<採点項目>  点数
  *
@@ -143,7 +143,9 @@ function buildReport() {
   const kv = readKV_();
   const parse = (k, def) => { try { return k in kv ? JSON.parse(kv[k]) : def; } catch (e) { return def; } };
   const criteria = parse('cfg:criteria', []);
-  const judges = parse('cfg:judges', []);
+  const legacyJudges = parse('cfg:judges', []);           // v2.1 までの全ステージ共通の審査員
+  const stageJudges = parse('cfg:stageJudges', {});       // v2.2 からのステージごとの審査員
+  const judgesOf = (sid) => (Array.isArray(stageJudges[sid]) ? stageJudges[sid] : legacyJudges);
   const regions = parse('cfg:regions', []);
   const people = {};
   regions.forEach((r) => (r.participants || []).forEach((p) => { people[p.id] = { name: p.name, region: r.name }; }));
@@ -152,7 +154,7 @@ function buildReport() {
   const out = [['ステージ', '発表者', '拠点', '審査員'].concat(criteria.map((c) => c.name + ' /' + c.max)).concat(['合計'])];
   stages.forEach((s) => {
     Object.keys(people).forEach((pid) => {
-      judges.forEach((j) => {
+      judgesOf(s.id).forEach((j) => {
         const vals = criteria.map((c) => {
           const k = 'sc:' + s.id + ':' + pid + ':' + j.id + ':' + c.id;
           return k in kv ? Number(JSON.parse(kv[k])) : '';
