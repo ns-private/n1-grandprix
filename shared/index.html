@@ -227,6 +227,7 @@ td.num,th.num{text-align:center}
    ========================================================= */
 const KEY = window.N1GP_MOCK ? 'n1gp-shared-mock-cache' : 'n1gp-shared-v2';
 const PENDING_KEY = KEY + '-pending';
+const EPOCH_KEY = KEY + '-epoch';
 const SOUND_KEY = 'n1gp-sound';
 const PALETTE = ['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#38d9a9','#4dabf7','#748ffc','#da77f2','#f783ac','#a9e34b','#3bc9db','#ff922b'];
 
@@ -350,6 +351,7 @@ const Sync = {
   pending: [],         // まだサーバーに届いていない変更
   remote: null,        // 操作中のため反映を保留しているサーバーのデータ
   rev: null, inflight: false, timer: null, status: 'local', error: '', started: false, busyCount: 0,
+  epoch: localStorage.getItem(EPOCH_KEY) || '',   // サーバーの初期化のたびに変わる番号
 
   async call(payload){
     if(window.N1GP_MOCK) return window.mockApi(payload);
@@ -400,7 +402,11 @@ const Sync = {
     this.inflight = true;
     const batch = this.pending.slice();
     try{
-      const res = await this.call({action:'apply', ops:batch});
+      const res = await this.call({action:'apply', ops:batch, epoch:this.epoch});
+      if(!res.ok && res.code === 'epoch'){
+        // ほかの場所で初期化された：送信待ちの変更は捨てて最新を取り直す
+        this.pending = []; this.inflight = false; await this.poll(true); return;
+      }
       if(!res.ok) throw new Error(res.error);
       // 送った分だけ取り除く（送信中に同じキーが更新されていれば残す）
       this.pending = this.pending.filter(p => !batch.includes(p));
@@ -430,6 +436,7 @@ const Sync = {
   receive(data){
     if(!data) return;
     this.rev = data.rev;
+    if(data.epoch !== undefined && (data.epoch || '') !== this.epoch){ this.resetLocal(data); return; }
     if(!data.kv) return;
     // サーバーが空なら、この画面のデータを最初の内容として送る
     if(!('cfg:regions' in data.kv) && !this.started){
@@ -438,6 +445,26 @@ const Sync = {
     this.started = true;
     this.remote = data.kv;
     this.tryMerge();
+  },
+  // スプレッドシートのメニューで初期化されたとき：手元の古いデータと送信待ちを捨てる
+  resetLocal(data){
+    const wasStarted = this.started;
+    this.epoch = data.epoch || '';
+    this.pending = []; this.remote = null; this.started = true;
+    try{ localStorage.setItem(EPOCH_KEY, this.epoch); localStorage.setItem(PENDING_KEY, '[]'); }catch(e){}
+    const sound = S.sound;
+    if(!data.kv || !('cfg:regions' in data.kv)){
+      // すべて初期化された：アプリの初期値を登録し直す
+      S = DEFAULT(); S.sound = sound;
+      this.base = data.kv || {}; this.changed();
+    } else {
+      S = unflatten(data.kv); S.sound = sound;
+      this.base = flatten(S);
+    }
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+    UI.showSum = {};
+    render(true);
+    if(wasStarted) toast('スプレッドシートでデータが初期化されました');
   },
   tryMerge(){
     if(!this.remote || this.isBusy()) return;

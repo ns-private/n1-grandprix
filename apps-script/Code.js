@@ -11,6 +11,9 @@
  *   st:<ステージ>:<項目>                 発表順・あみだくじ・結果発表の進み具合
  *   sc:<ステージ>:<参加者>:<審査員>:<採点項目>  点数
  *
+ * 初期化のたびに「リセット番号 (epoch)」を変える。画面は番号の変化で初期化を知り、
+ * 手元に残っている古いデータや送信待ちの変更を捨てる。古い番号での書き込みは受け付けない。
+ *
  * このバージョンには審査員 PIN・管理者パスワードはありません。
  * Web アプリの URL を知っている人は誰でも読み書きできます。
  */
@@ -30,11 +33,50 @@ function onOpen() {
     .createMenu('N1グランプリ')
     .addItem('初期設定 (シートを作成)', 'setup')
     .addItem('得点一覧シートを更新', 'buildReport')
+    .addSeparator()
+    .addItem('点数・発表順をリセット (参加者・採点基準は残す)', 'resetScoresMenu')
+    .addItem('データをすべて初期化', 'resetAllMenu')
     .addToUi();
 }
 
 function setup() {
   getSheet_();
+}
+
+function resetScoresMenu() {
+  const ui = SpreadsheetApp.getUi();
+  const res = ui.alert('点数・発表順をリセット',
+    '全ステージの点数・発表順・結果発表の進み具合と、決勝進出者の手動指定を消します。\n' +
+    '大会名・採点基準・審査員・参加者は残ります。\n\n' +
+    '開いている全拠点の画面にも数秒で反映されます。元に戻せません。実行しますか？', ui.ButtonSet.YES_NO);
+  if (res !== ui.Button.YES) return;
+  resetData_('scores');
+  ui.alert('リセットしました。');
+}
+
+function resetAllMenu() {
+  const ui = SpreadsheetApp.getUi();
+  const res = ui.alert('データをすべて初期化',
+    '「データ」シートの内容をすべて消します (点数・発表順・大会名・採点基準・審査員・参加者)。\n' +
+    '次に画面を開いた拠点が、アプリに最初から入っている初期値を登録し直します。\n\n' +
+    '開いている全拠点の画面にも数秒で反映されます。元に戻せません。実行しますか？', ui.ButtonSet.YES_NO);
+  if (res !== ui.Button.YES) return;
+  resetData_('all');
+  ui.alert('初期化しました。');
+}
+
+// mode: 'scores' = 設定 (cfg:) を残して点数などを消す / 'all' = すべて消す
+function resetData_(mode) {
+  return withLock_(() => {
+    const rows = readRows_();
+    Object.keys(rows).forEach((k) => {
+      if (mode === 'all' || !k.startsWith('cfg:') || k === 'cfg:finalOverride') delete rows[k];
+    });
+    writeRows_(rows);
+    const props = PropertiesService.getScriptProperties();
+    props.setProperty('EPOCH', Utilities.getUuid().replace(/-/g, '').slice(0, 12));
+    props.setProperty('REV', String(getRev_() + 1));
+  });
 }
 
 // ============================================================
@@ -48,7 +90,7 @@ function doPost(e) {
     if (!fn) throw userError_('不明な操作です。');
     res = { ok: true, data: fn(req) };
   } catch (ex) {
-    res = { ok: false, error: ex.userMessage || 'サーバーでエラーが発生しました: ' + (ex.message || ex) };
+    res = { ok: false, error: ex.userMessage || 'サーバーでエラーが発生しました: ' + (ex.message || ex), code: ex.code || '' };
   }
   return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -60,12 +102,16 @@ function doGet() {
 
 const ACTIONS = {
   get: (req) => {
-    const rev = getRev_();
-    if (String(req.since) === String(rev)) return { rev: rev };
-    return { rev: rev, kv: readKV_() };
+    const rev = getRev_(), epoch = getEpoch_();
+    if (String(req.since) === String(rev)) return { rev: rev, epoch: epoch };
+    return { rev: rev, epoch: epoch, kv: readKV_() };
   },
 
   apply: (req) => withLock_(() => {
+    const epoch = getEpoch_();
+    if (epoch && req.epoch !== epoch) {
+      throw userError_('データが初期化されました。画面を再読み込みしてください。', 'epoch');
+    }
     const ops = Array.isArray(req.ops) ? req.ops : [];
     if (ops.length > MAX_OPS) throw userError_('一度に送る変更が多すぎます。');
     const rows = readRows_();
@@ -86,7 +132,7 @@ const ACTIONS = {
     PropertiesService.getScriptProperties().setProperty('REV', String(rev));
     const kv = {};
     Object.keys(rows).forEach((key) => { kv[key] = rows[key].v; });
-    return { rev: rev, kv: kv };
+    return { rev: rev, epoch: epoch, kv: kv };
   }),
 };
 
@@ -167,6 +213,10 @@ function writeRows_(rows) {
   sh.getRange(1, 1, data.length, HEADERS.length).setNumberFormat('@').setValues(data);
 }
 
+function getEpoch_() {
+  return PropertiesService.getScriptProperties().getProperty('EPOCH') || '';
+}
+
 function getRev_() {
   return Number(PropertiesService.getScriptProperties().getProperty('REV') || 0);
 }
@@ -181,8 +231,9 @@ function withLock_(fn) {
   }
 }
 
-function userError_(message) {
+function userError_(message, code) {
   const e = new Error(message);
   e.userMessage = message;
+  e.code = code || '';
   return e;
 }
