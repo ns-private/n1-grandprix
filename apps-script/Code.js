@@ -4,7 +4,10 @@
  * スプレッドシートの「データ」シートを、キーと値の保存場所として使う。
  * 画面 (GitHub Pages の shared/) からは POST で JSON を送る。
  *   { action: 'get',   since: <rev> }        → 変更があれば全データを返す
- *   { action: 'apply', ops: [{k, v} | {k, d:1}] } → 書き込み / 削除して全データを返す
+ *   { action: 'apply', ops: [{k, v, b} | {k, d:1, b}] } → 書き込み / 削除して全データを返す
+ *     b は「画面が最後に見たサーバーの値」(無かった場合は null)。
+ *     今の値が b と違えば、ほかの拠点が先に変更したとみなし、その変更は書き込まない
+ *     (conflicts でキーを返す)。b が無い変更は、従来どおりそのまま書き込む。
  *
  * キーの形式 (値はすべて JSON 文字列)
  *   cfg:<項目>                          大会名・採点基準・ステージごとの審査員・参加者など
@@ -116,9 +119,19 @@ const ACTIONS = {
     if (ops.length > MAX_OPS) throw userError_('一度に送る変更が多すぎます。');
     const rows = readRows_();
     const now = new Date().toISOString();
+    const conflicts = [];
     ops.forEach((op) => {
       const k = String(op && op.k);
       if (!KEY_RE.test(k)) throw userError_('不正なキーです: ' + k);
+      if (Object.prototype.hasOwnProperty.call(op, 'b')) {
+        const cur = rows[k] ? String(rows[k].v) : null;
+        const base = op.b === null || op.b === undefined ? null : String(op.b);
+        if (cur !== base) {
+          // すでに同じ値なら衝突ではない
+          if (cur !== (op.d ? null : String(op.v))) conflicts.push(k);
+          return;
+        }
+      }
       if (op.d) {
         delete rows[k];
         return;
@@ -132,7 +145,7 @@ const ACTIONS = {
     PropertiesService.getScriptProperties().setProperty('REV', String(rev));
     const kv = {};
     Object.keys(rows).forEach((key) => { kv[key] = rows[key].v; });
-    return { rev: rev, epoch: epoch, kv: kv };
+    return { rev: rev, epoch: epoch, kv: kv, conflicts: conflicts };
   }),
 };
 
