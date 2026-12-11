@@ -190,6 +190,23 @@ td.num,th.num{text-align:center}
 @media (max-width:1280px){ .settings-grid{grid-template-columns:minmax(0,1fr)} }
 .settings-grid > *,.order-layout > *,.reveal > *{min-width:0}
 @media (max-width:1000px){ .order-layout,.reveal{grid-template-columns:1fr} }
+/* スマホ：ヘッダーを2段（タイトル・状態／タブ）に詰める */
+@media (max-width:640px){
+  header{gap:6px 8px;padding:8px 10px}
+  .brand{flex:1 1 0;min-width:0;gap:8px;font-size:15px}
+  .brand #hdrTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .logo{width:30px;height:30px;border-radius:8px;font-size:13px;flex:none;box-shadow:0 0 10px rgba(246,199,68,.4)}
+  .tools{gap:4px;align-items:center}
+  .icon-btn{width:34px;height:32px;font-size:15px;border-radius:8px}
+  .sync{font-size:12px;padding:4px 9px}
+  .sync-detail{display:none}
+  nav{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:1 0 auto;padding:7px 10px;font-size:14px}
+  .nav-suffix{display:none}
+  main{padding:12px}
+  .mode-note{font-size:12.5px;padding:8px 10px;margin-bottom:12px}
+}
 .ptable-wrap{overflow-x:auto}
 .ptable{min-width:760px}
 </style>
@@ -443,12 +460,12 @@ function computeResults(id){
    画面：ナビ
    ========================================================= */
 function tabs(){
-  return [{id:'settings', label:'⚙ 設定'}, ...S.regions.map(r => ({id:r.id, label:r.name + '予選'})), {id:'final', label:'🏆 決勝'}];
+  return [{id:'settings', label:'⚙ 設定'}, ...S.regions.map(r => ({id:r.id, label:r.name, suffix:'予選'})), {id:'final', label:'🏆 決勝'}];
 }
 function renderNav(){
   $('#hdrTitle').textContent = S.title;
   document.title = S.title + ' 運営アプリ';
-  $('#nav').innerHTML = tabs().map(t => `<button data-tab="${t.id}" class="${UI.tab === t.id ? 'active' : ''}">${esc(t.label)}</button>`).join('');
+  $('#nav').innerHTML = tabs().map(t => `<button data-tab="${t.id}" class="${UI.tab === t.id ? 'active' : ''}">${esc(t.label)}${t.suffix ? `<span class="nav-suffix">${t.suffix}</span>` : ''}</button>`).join('');
   $('#soundBtn').textContent = S.sound ? '🔊' : '🔇';
 }
 $('#nav').addEventListener('click', e => {
@@ -456,6 +473,8 @@ $('#nav').addEventListener('click', e => {
   UI.tab = b.dataset.tab; render();
 });
 $('#soundBtn').addEventListener('click', () => { S.sound = !S.sound; save(); renderNav(); if(S.sound) Snd.ding(); });
+// 全画面表示に対応していないブラウザ（iPhone の Safari など）ではボタンを出さない
+if(!document.documentElement.requestFullscreen) $('#fsBtn').hidden = true;
 $('#fsBtn').addEventListener('click', () => {
   if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
 });
