@@ -51,6 +51,7 @@
       setProperty: (k, v) => { db.props[k] = v; },
     }),
   };
+  window.Utilities = { getUuid: () => crypto.randomUUID() };
   window.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
   window.ContentService = {
     MimeType: { JSON: 'application/json' },
@@ -66,4 +67,6 @@
     return JSON.parse(out.getContent());
   };
   window.mockReset = () => { localStorage.removeItem(KEY); };
+  // スプレッドシートのメニュー「点数・発表順をリセット」「データをすべて初期化」の再現
+  window.mockResetData = (mode) => { load(); window.resetData_(mode); persist(); };
 })();
