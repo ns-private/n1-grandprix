@@ -145,6 +145,12 @@ td.num,th.num{text-align:center}
 .ok{color:#69db7c;font-weight:900}
 .ng{color:var(--muted)}
 .sum-cover{text-align:center;padding:40px}
+.judge-tabs .btn.excluded{opacity:.55;text-decoration:line-through}
+.judge-tabs .btn.excluded.on{opacity:1}
+.exclude-box{background:#141941;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:14px}
+.exclude-box summary{cursor:pointer;font-weight:700}
+.exclude-list{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 6px}
+.exclude-list label{display:flex;align-items:center;gap:6px;cursor:pointer}
 
 /* 結果発表 */
 .reveal{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
@@ -272,6 +278,7 @@ function DEFAULT(){
     ],
     stages: {},
     finalOverride: {},
+    finalExcluded: [],   // 決勝では採点しない審査員（決勝の審査員ID）
   };
   d.stageJudges = Object.fromEntries(stageIdsOf(d).map(id => [id, DEFAULT_JUDGES()]));
   return d;
@@ -321,7 +328,7 @@ function save(){
    画面のデータを「キー → 値」に分解し、変わったキーだけを送る。
    ほかの拠点の変更は数秒ごとに取りに行き、操作中でなければ画面に反映する。
    ========================================================= */
-const SYNC_CFG_KEYS = ['title', 'scoreMode', 'stageJudges', 'criteria', 'regions', 'finalOverride'];
+const SYNC_CFG_KEYS = ['title', 'scoreMode', 'stageJudges', 'criteria', 'regions', 'finalOverride', 'finalExcluded'];
 const SYNC_ST_KEYS = ['order', 'revealStep', 'drawMode', 'amida'];
 function flatten(s){
   const kv = {};
@@ -605,6 +612,9 @@ function judgesOf(id){
   if(!Array.isArray(S.stageJudges[id])) S.stageJudges[id] = DEFAULT_JUDGES();
   return S.stageJudges[id];
 }
+// 集計に使う審査員（決勝で「採点しない」にした審査員を除く）
+function isExcluded(id, jid){ return id === 'final' && Array.isArray(S.finalExcluded) && S.finalExcluded.includes(jid); }
+function scoringJudgesOf(id){ return judgesOf(id).filter(j => !isExcluded(id, j.id)); }
 function stageName(id){ if(id === 'final') return '決勝'; const r = regionById(id); return r ? r.name + ' 予選' : id; }
 function getStage(id){
   if(!S.stages[id]) S.stages[id] = {order:[], scores:{}, revealStep:0, drawMode:'roulette', amida:null};
@@ -648,7 +658,7 @@ function computeResults(id){
     const sc = st.scores[p.id] || {};
     const critSum = crit.map(() => 0), judgeTotals = [];
     let filled = 0, complete = true, hasScore = false;
-    const judges = judgesOf(id);
+    const judges = scoringJudgesOf(id);
     judges.forEach(jg => {
       const js = sc[jg.id] || {}; let t = 0, any = false;
       crit.forEach((c, ci) => {
@@ -747,7 +757,7 @@ function renderSettings(){
           <div class="row" style="margin-bottom:4px">
             <strong>${esc(stageName(sid))}</strong><span class="muted small">（${judgesOf(sid).length}名・各地区の審査員全員）</span>
           </div>
-          <div class="muted small" style="line-height:1.8">${judgesOf(sid).map(j => esc(j.name)).join('、') || '審査員がいません'}</div>
+          <div class="muted small" style="line-height:1.8">${judgesOf(sid).map(j => isExcluded(sid, j.id) ? `<s>${esc(j.name)}</s>（決勝では採点しない）` : esc(j.name)).join('、') || '審査員がいません'}</div>
           <div class="muted small">地区の審査員を追加・変更すると、決勝にも自動で反映されます。</div>
         </div>` : `
         <div class="judge-block">
@@ -1279,7 +1289,7 @@ function mountAmida(area, id){
 /* ---------- ② 採点 ---------- */
 function renderScore(id, sv){
   const st = getStage(id), list = orderedParts(id);
-  const judges = judgesOf(id);
+  const judges = judgesOf(id), active = scoringJudgesOf(id);
   let jt = UI.judgeTab[id] ?? (judges[0]?.id ?? 'sum');
   if(jt !== 'sum' && !judges.some(j => j.id === jt)) jt = judges[0]?.id ?? 'sum';
   const jname = jid => (judges.find(j => j.id === jid) || {}).name || '';
@@ -1293,8 +1303,8 @@ function renderScore(id, sv){
     } else {
       body = `<div style="overflow:auto"><table class="score-table">
         <thead><tr><th class="num">順</th><th>発表者</th>
-          ${judges.map(j => `<th class="num">${esc(j.name)}</th>`).join('')}
-          ${S.criteria.map(c => `<th class="num">${esc(c.name)}<br><span class="small">/${c.max}${S.scoreMode === 'sum' && judges.length > 1 ? '×' + judges.length : ''}</span></th>`).join('')}
+          ${active.map(j => `<th class="num">${esc(j.name)}</th>`).join('')}
+          ${S.criteria.map(c => `<th class="num">${esc(c.name)}<br><span class="small">/${c.max}${S.scoreMode === 'sum' && active.length > 1 ? '×' + active.length : ''}</span></th>`).join('')}
           <th class="num">${S.scoreMode === 'avg' ? '平均点' : '合計点'}</th><th class="num">順位</th></tr></thead>
         <tbody>
         ${list.map(p => { const r = resMap[p.id]; return `<tr>
@@ -1328,10 +1338,18 @@ function renderScore(id, sv){
   }
   sv.innerHTML = `<div class="panel">
     <div class="judge-tabs">
-      ${judges.map(j => `<button class="btn ${jt === j.id ? 'on' : ''}" data-jt="${esc(j.id)}">${esc(j.name)} ${judgeDone(j.id) ? '<span class="ok">✓</span>' : ''}</button>`).join('')}
+      ${judges.map(j => `<button class="btn ${jt === j.id ? 'on' : ''} ${isExcluded(id, j.id) ? 'excluded' : ''}" data-jt="${esc(j.id)}">${isExcluded(id, j.id) ? '🚫 ' : ''}${esc(j.name)} ${judgeDone(j.id) && !isExcluded(id, j.id) ? '<span class="ok">✓</span>' : ''}</button>`).join('')}
       <span class="spacer"></span>
       <button class="btn ${jt === 'sum' ? 'on' : ''}" data-jt="sum">📊 集計</button>
     </div>
+    ${id === 'final' && judges.length ? `<details class="exclude-box" ${S.finalExcluded?.length ? 'open' : ''}>
+      <summary>決勝で採点しない審査員（途中で帰った審査員など）${S.finalExcluded?.length ? `：<strong>${S.finalExcluded.filter(x => judges.some(j => j.id === x)).length}名</strong>` : ''}</summary>
+      <div class="exclude-list">
+        ${judges.map(j => `<label><input type="checkbox" data-exclude="${esc(j.id)}" ${isExcluded(id, j.id) ? 'checked' : ''}> ${esc(j.name)}</label>`).join('')}
+      </div>
+      <div class="muted small">チェックした審査員は決勝の集計に含めません。予選の点数には影響しません。入力済みの決勝の点数は残りますが、使われません。</div>
+    </details>` : ''}
+    ${jt !== 'sum' && isExcluded(id, jt) ? `<div class="warn">🚫 ${esc(jname(jt))} は「決勝で採点しない」になっています。この審査員の点数は決勝の集計に含まれません。</div>` : ''}
     ${judges.length ? '' : `<div class="warn">${esc(stageName(id))}の審査員が登録されていません。⚙ 設定 から追加してください。</div>`}
     ${body}
     <div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
@@ -1345,6 +1363,16 @@ function renderScore(id, sv){
     save(); toast(`${stageName(id)}の点数をクリアしました`); renderScore(id, sv);
   };
   $$('[data-jt]', sv).forEach(b => b.onclick = () => { UI.judgeTab[id] = b.dataset.jt; renderScore(id, sv); });
+  $$('[data-exclude]', sv).forEach(cb => cb.onchange = () => {
+    const jid = cb.dataset.exclude, name = jname(jid);
+    const msg = cb.checked
+      ? `${name} を「決勝で採点しない」にします。\n決勝の集計から外れます（予選の点数には影響しません）。よろしいですか？`
+      : `${name} を決勝の集計に戻します。よろしいですか？`;
+    if(!confirm(msg + (st.revealStep > 0 ? '\n\n⚠ 決勝の結果発表を始めた後です。順位が変わる可能性があります。' : ''))){ cb.checked = !cb.checked; return; }
+    const cur = S.finalExcluded || [];
+    S.finalExcluded = cb.checked ? [...cur.filter(x => x !== jid), jid] : cur.filter(x => x !== jid);
+    save(); cb.blur(); renderScore(id, sv);
+  });
   const ss = $('#showSum'); if(ss) ss.onclick = () => { UI.showSum[id] = true; renderScore(id, sv); };
   const hs = $('#hideSum'); if(hs) hs.onclick = () => { UI.showSum[id] = false; renderScore(id, sv); };
   if(jt !== 'sum'){
