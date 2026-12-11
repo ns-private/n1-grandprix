@@ -145,7 +145,10 @@ function buildReport() {
   const criteria = parse('cfg:criteria', []);
   const legacyJudges = parse('cfg:judges', []);           // v2.1 までの全ステージ共通の審査員
   const stageJudges = parse('cfg:stageJudges', {});       // v2.2 からのステージごとの審査員
-  const judgesOf = (sid) => (Array.isArray(stageJudges[sid]) ? stageJudges[sid] : legacyJudges);
+  const regionJudges = (sid) => (Array.isArray(stageJudges[sid]) ? stageJudges[sid] : legacyJudges);
+  // 決勝の審査員は各地区の審査員全員 (ID は「地区ID.審査員ID」)
+  const judgesOf = (sid) => (sid !== 'final' ? regionJudges(sid)
+    : regions.flatMap((r) => regionJudges(r.id).map((j) => ({ id: r.id + '.' + j.id, name: j.name + '（' + r.name + '）' }))));
   const regions = parse('cfg:regions', []);
   const people = {};
   regions.forEach((r) => (r.participants || []).forEach((p) => { people[p.id] = { name: p.name, region: r.name }; }));
