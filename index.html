@@ -187,7 +187,8 @@ td.num,th.num{text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:65}
 
-@media (max-width:1280px){ .settings-grid{grid-template-columns:1fr} }
+@media (max-width:1280px){ .settings-grid{grid-template-columns:minmax(0,1fr)} }
+.settings-grid > *,.order-layout > *,.reveal > *{min-width:0}
 @media (max-width:1000px){ .order-layout,.reveal{grid-template-columns:1fr} }
 .ptable-wrap{overflow-x:auto}
 .ptable{min-width:760px}
