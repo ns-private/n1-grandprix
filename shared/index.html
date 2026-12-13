@@ -1186,6 +1186,7 @@ function rungOk(rungs, c, y){ return rungs.every(r => !(Math.abs(r.c - c) <= 1 &
 function newAmida(st, parts){
   const top = parts.filter(p => !st.order.includes(p.id)).map(p => p.id);
   const slots = st.order.map((v, i) => v ? null : i).filter(v => v !== null);
+  for(let i=slots.length-1;i>0;i--){ const j=rnd(i+1); [slots[i],slots[j]]=[slots[j],slots[i]]; } // 下段の順位ラベルをランダム配置
   const N = top.length, rungs = [];
   for(let c=0; c<N-1; c++){
     const k = 2 + rnd(3);
@@ -1472,14 +1473,14 @@ function spinReel(win, pool, target, dur){
   return new Promise(res => {
     const items = [];
     const n = Math.max(24, Math.round(dur / 90));
-    for(let i=0;i<n;i++) items.push(pool[rnd(pool.length)]);
     items.push(target);
+    for(let i=0;i<n;i++) items.push(pool[rnd(pool.length)]);
     const strip = makeStrip(win, items), h = win.clientHeight;
     win.classList.add('spinning');
-    strip.style.transition = 'none'; strip.style.transform = 'translateY(0)';
+    strip.style.transition = 'none'; strip.style.transform = `translateY(${-(items.length - 1) * h}px)`;
     void strip.offsetHeight;
     strip.style.transition = `transform ${dur}ms cubic-bezier(.15,.75,.2,1)`;
-    strip.style.transform = `translateY(${-(items.length - 1) * h}px)`;
+    strip.style.transform = 'translateY(0)';
     // 回転中のカチカチ音
     const t0 = performance.now();
     const tk = setInterval(() => {
