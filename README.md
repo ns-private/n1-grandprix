@@ -11,9 +11,9 @@ N1（新人研修成果発表）の予選（松本・長野・富山）と決勝
 
 | 版 | URL | データの保存先 | 使う場面 |
 |---|---|---|---|
-| **単独版 (v1)** | https://ns-private.github.io/n1-grandprix/ | 開いたブラウザの中だけ | 各拠点が自分のPCだけで使う |
+| **単独版 (v1)** | <!--https://ns-private.github.io/n1-grandprix/--> 調整中 | 開いたブラウザの中だけ | 各拠点が自分のPCだけで使う |
 | **共有版 (v2)** | https://ns-private.github.io/n1-grandprix/shared/ | Google スプレッドシート | 3拠点で同じデータを同時に使う |
-| 共有版のテスト | https://ns-private.github.io/n1-grandprix/shared/?mock | 開いたブラウザの中だけ | 共有の動きを試す（同じブラウザでタブを複数開くと、複数拠点の同時利用を再現できます） |
+| 共有版のテスト | <!--https://ns-private.github.io/n1-grandprix/shared/?mock--> 調整中| 開いたブラウザの中だけ | 共有の動きを試す（同じブラウザでタブを複数開くと、複数拠点の同時利用を再現できます） |
 
 - 2つの版のデータは別々です。単独版で書き出した JSON は、共有版の「⚙ 設定 → 読み込み」で取り込めます。
 - 共有版は、Apps Script の URL を設定するまでは単独版と同じように「このPCだけ」で動きます。
